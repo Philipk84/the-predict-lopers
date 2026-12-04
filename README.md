@@ -50,7 +50,9 @@ tests/                Reglas, preavisos, unión semanal, pronóstico y páginas
 | SIVIGILA (INS), datos.gov.co `wns8-p38i` | Casos semanales de dengue, Cali (`76001`, evento `210`) |
 | IDEAM, datos.gov.co `s54a-sgyg` y `sbwg-7ju4` | Lluvia y temperatura observadas (complemento, con huecos) |
 | ERA5 por Open-Meteo | Clima sin huecos para el modelo |
-| Cohorte de Malasia (Ngim et al.) | Modelo A experimental (no se publica en el repo) |
+| Cohorte de Malasia (Ngim et al.) | Modelo A experimental |
+
+Enlaces a los datos originales, citas y condiciones de uso: [docs/fuentes.md](docs/fuentes.md).
 
 ## Créditos
 

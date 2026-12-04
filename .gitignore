@@ -8,9 +8,6 @@ __pycache__/
 data/*.duckdb
 data/*.duckdb.wal
 data/*.db
-# Datos clínicos: no se publican en el repositorio
-data/raw/clinica/
-data/gold/clinica/
 .streamlit/secrets.toml
 .claude/
 Thumbs.db

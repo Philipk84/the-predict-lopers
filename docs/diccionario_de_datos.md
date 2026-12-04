@@ -21,7 +21,7 @@ Todas las rutas son de `data/gold/`. Semanas del calendario INS, de domingo a s�
 | `ideam_precipitacion_mm`, `ideam_temperatura_media` | IDEAM; vacío si no hay dato |
 | `ideam_dias_precipitacion`, `ideam_dias_temperatura` | Días con dato IDEAM |
 
-## `clinica/casos_clinicos.csv` (Persona 3, no se publica)
+## `clinica/casos_clinicos.csv` (Persona 3)
 
 | Columna | Descripción |
 | --- | --- |

@@ -1,7 +1,7 @@
 """Parte 3 · Clínica: cohorte de adultos -> gold.casos_clinicos (entrada del Modelo A).
 
-Los datos por persona quedan en data/gold/clinica/, que git ignora.
-El reporte solo tiene cifras agregadas y sí se versiona.
+La tabla por persona (anonimizada en el estudio) queda en data/gold/clinica/.
+Cita y condiciones de uso: docs/fuentes.md.
 """
 
 from __future__ import annotations

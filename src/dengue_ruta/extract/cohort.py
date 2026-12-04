@@ -1,6 +1,6 @@
 """Cohorte clínica de adultos (Malasia, Ngim et al.) para el Modelo A.
 
-El archivo queda en data/raw/clinica/, que git ignora.
+El archivo queda en data/raw/clinica/. Cita y condiciones de uso: docs/fuentes.md.
 """
 
 from __future__ import annotations
