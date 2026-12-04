@@ -1,0 +1,8 @@
+# Para Streamlit Community Cloud (la app agrega src/ al path).
+duckdb>=1.4
+pandas>=2.2,<4
+polars>=1.30
+pyarrow>=18
+scikit-learn>=1.5
+streamlit>=1.40
+xlrd>=2.0

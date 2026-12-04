@@ -1,0 +1,33 @@
+{
+  "umbral": 229.5,
+  "criterio_umbral": "percentil 75 de los conteos de desarrollo",
+  "modelo_seleccionado": "persistencia",
+  "mae_validacion_2023": {
+    "persistencia": 26.8,
+    "poisson_historia": 188.5,
+    "poisson_clima": 151.8
+  },
+  "prueba_2024": {
+    "persistencia": {
+      "mae": 58.3,
+      "semanas_altas": 40,
+      "detectadas": 39,
+      "omitidas": 1,
+      "falsas_alertas": 2
+    },
+    "poisson_historia": {
+      "mae": 135.0,
+      "semanas_altas": 40,
+      "detectadas": 40,
+      "omitidas": 0,
+      "falsas_alertas": 2
+    },
+    "poisson_clima": {
+      "mae": 118.0,
+      "semanas_altas": 40,
+      "detectadas": 40,
+      "omitidas": 0,
+      "falsas_alertas": 2
+    }
+  }
+}

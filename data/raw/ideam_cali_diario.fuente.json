@@ -1,0 +1,14 @@
+{
+  "url": "https://www.datos.gov.co/resource",
+  "parametros": {
+    "datasets": {
+      "precipitacion": "s54a-sgyg",
+      "temperatura": "sbwg-7ju4"
+    },
+    "filtro": "departamento in ('VALLE DEL CAUCA','Valle Del Cauca') AND municipio in ('CALI','Cali')",
+    "desde": "2021-12-01",
+    "hasta": "2024-12-31"
+  },
+  "descargado_utc": "2026-12-04T20:38:58+00:00",
+  "filas": 1872
+}

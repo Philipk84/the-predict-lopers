@@ -1,0 +1,11 @@
+{
+  "url": "https://www.datos.gov.co/resource/wns8-p38i.json",
+  "parametros": {
+    "cod_eve": "210",
+    "cod_mun_o": "76001",
+    "$order": "ano, semana",
+    "$limit": "50000"
+  },
+  "descargado_utc": "2026-12-04T20:35:18+00:00",
+  "filas": 156
+}
