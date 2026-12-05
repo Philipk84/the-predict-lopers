@@ -157,7 +157,7 @@ Las cifras salen de `dengue-ruta forecast` y `dengue-ruta clinical`, salvo donde
 | Datos | SIVIGILA y clima de Cali | 4.999 adultos de Brasil y Malasia |
 | Referencia simple | Repetir el conteo de esta semana | Regla de 2 criterios (inspirada en OMS 2009) |
 | Mejor opción | **La propia referencia simple** | Regresión logística |
-| ¿Se usa en la app? | Sí | **No**: acierta poco más que el azar |
+| ¿Se usa en la página web? | Sí | **No**: acierta poco más que el azar |
 
 ## Modelo B: pronóstico semanal
 
@@ -241,7 +241,7 @@ validación cruzada sobre Brasil: con 12.378 personas el AUC queda en 0,60, y al
 demás síntomas y antecedentes de Brasil, en 0,61. El límite está en que los síntomas que
 alguien puede contar se parecen mucho entre el dengue y otras enfermedades con fiebre.
 
-**Por qué no se usa en la app.** Un resultado "no parece dengue" sería poco fiable y podría
+**Por qué no se usa en la página web.** Un resultado "no parece dengue" sería poco fiable y podría
 retrasar la consulta. La orientación sigue dependiendo de las reglas de señales de alarma.
 
 ## Preguntas probables del jurado
