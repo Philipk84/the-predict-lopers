@@ -1,58 +1,177 @@
 # DengueRuta · the-predict-lopers
 
-Hackathon Loka × WIE ICESI 2026. Aplicación web que orienta a personas adultas con síntomas
-compatibles con dengue y ayuda a una IPS de Cali a prepararse: preavisos voluntarios de las
-próximas horas y pronóstico semanal de casos notificados.
+Hackathon Loka × WIE ICESI 2026. **Alerta temprana de brotes de dengue en Colombia**: ayuda a una
+secretaría de salud a decidir dónde actuar primero, estimando qué territorios superarán lo
+esperado en las próximas 4 semanas.
 
-> Demostración con casos ficticios. No es un dispositivo médico ni reemplaza una valoración.
+> Prototipo de hackathon. No es un sistema oficial de vigilancia ni un dispositivo médico.
 
-Definición completa: [docs/DengueRuta-definicion-del-proyecto.md](docs/DengueRuta-definicion-del-proyecto.md) ·
-Reparto del trabajo: [docs/plan_equipo.md](docs/plan_equipo.md) ·
-Diseño: [docs/arquitectura.md](docs/arquitectura.md)
+## Qué hace
 
-## Cómo ejecutarlo (Windows, PowerShell, Python 3.11+)
+| Página | Para quién | Qué muestra |
+| --- | --- | --- |
+| **Hoy** | Secretaría de salud | Probabilidad de brote por **departamento y distrito** (37) para las 4 semanas siguientes al último boletín del INS usado (22 nov a 19 dic de 2026) |
+| **Mapa** (historial) | Secretaría de salud | Probabilidad por **municipio** en 2023 y 2024, y lo que pasó después |
+| Paciente | Personas adultas con síntomas | Orientación por señales de alarma y preaviso voluntario |
+| IPS | Personal de una IPS de Cali | Preavisos y conteo semanal de Cali |
+
+**Brote** significa aquí: los casos de 4 semanas superan lo esperado para ese territorio según
+sus años anteriores, con al menos 5 casos. No es la clasificación oficial del INS.
+
+## Qué tan bien funciona
+
+**Por municipio** (prueba 2023-2024, 729 municipios). De cada 50 municipios marcados, cuántos
+tuvieron brote en las 4 semanas siguientes:
+
+| Alternativa | Todos | Solo los que no estaban en brote |
+| --- | ---: | ---: |
+| "El que está en brote sigue en brote" | 43 | 14 |
+| "El que ya está cerca del límite" | 43 | 17 |
+| **Bosque aleatorio (el que usamos)** | **48** | **21** |
+
+2023 y 2024 fueron años de mucho dengue: en un año tranquilo habrá menos aciertos.
+
+**Por departamento** (página Hoy) la ventaja es muy pequeña: se cumple el 94 % de los avisos,
+frente a 92 % de la regla simple, y detecta 91 % de los brotes frente a 92 %.
+
+Comparación completa y dónde falla cada alternativa: [docs/modelos.md](docs/modelos.md).
+
+## Instalación y ejecución
+
+**Necesita:** [Git](https://git-scm.com/downloads), [Python](https://www.python.org/downloads/)
+3.11 o superior (en Windows, marque «Add python.exe to PATH» al instalar) e internet. Los datos y
+resultados que usa la web ya vienen en el repositorio: no hay que descargar ni entrenar nada.
+
+### 1. Descargar el proyecto
+
+```powershell
+git clone https://github.com/Philipk84/the-predict-lopers.git
+cd the-predict-lopers
+```
+
+### 2. Instalar
+
+Windows (PowerShell):
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -e ".[dev]"
-dengue-ruta download sivigila era5 ideam cohort   # IDEAM tarda varios minutos
-dengue-ruta run                            # todo; o: run casos | clima | clinica | union
-dengue-ruta forecast                       # compara los modelos y guarda métricas
-streamlit run app/streamlit_app.py
-pytest
 ```
 
-En macOS o Linux active el entorno con `source .venv/bin/activate`.
+macOS o Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+```
+
+### 3. Abrir la web
+
+```powershell
+streamlit run app/streamlit_app.py
+```
+
+Se abre en <http://localhost:8501>. La primera vez Streamlit puede pedir un correo en la terminal:
+deje el campo vacío y presione Enter. Para detenerla, `Ctrl+C`.
+
+### 4. Comprobar que todo funciona (opcional)
+
+```powershell
+pytest
+ruff check .
+```
+
+### Si algo falla
+
+| Problema | Solución |
+| --- | --- |
+| PowerShell no deja ejecutar `Activate.ps1` | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` y active de nuevo |
+| `python` no se reconoce (Windows) | Use `py -m venv .venv` para crear el entorno |
+| `streamlit` o `dengue-ruta` no se reconoce | El entorno no está activo: repita la línea de activación |
+| El puerto 8501 está ocupado | `streamlit run app/streamlit_app.py --server.port 8502` |
+| El mapa se ve sin fondo | El mapa de fondo necesita internet |
+
+## Reconstruir los resultados (opcional)
+
+Solo hace falta si quiere volver a descargar los datos o entrenar los modelos. Estos pasos
+sobrescriben archivos de `data/`.
+
+### Reconstruir la alerta de brotes
+
+```powershell
+python -m dengue_ruta.extract.sivigila_municipios   # casos 2007-2024 y coordenadas
+python -m dengue_ruta.models.brote                  # municipios: entrena y compara (unos 2 min)
+python -m dengue_ruta.extract.limites               # contornos municipales
+python -m dengue_ruta.datos.mapa                    # cruza contornos con códigos DIVIPOLA
+python -m dengue_ruta.models.actual                 # departamentos: aviso actual
+```
+
+El último paso usa `data/raw/boletin/boletin_2026_se47_tabla13.csv`, que ya está en el
+repositorio. Para volver a extraerlo, descargue el boletín de la semana 47 del INS y ejecute
+`python -m dengue_ruta.extract.boletin RUTA_DEL_PDF` (necesita `pdftotext`, incluido en Git
+para Windows).
+
+### Reconstruir las vistas Paciente e IPS
+
+El archivo de Brasil (136 MB) no está en el repositorio. Sin él, `dengue-ruta run` omite el paso
+`dengue`; el Modelo A se entrena igual con la tabla ya construida
+(`data/gold/clinica/casos_dengue.csv`). Cómo conseguirlo: [docs/fuentes.md](docs/fuentes.md).
+
+```powershell
+dengue-ruta download sivigila era5 ideam cohort   # IDEAM tarda varios minutos
+dengue-ruta run                            # todo; o: run casos | clima | clinica | dengue | union
+dengue-ruta forecast                       # Modelo B: pronóstico semanal de Cali
+dengue-ruta clinical                       # Modelo A: clasificador de dengue (no se usa en la app)
+```
 
 ## Estructura
 
 ```text
-app/                  Web (Streamlit): inicio, paciente, IPS
+app/                  Web (Streamlit): inicio, paciente, IPS, mapa histórico y Hoy
 src/dengue_ruta/
-  extract/            Descargas: SIVIGILA, IDEAM, ERA5, cohorte clínica
-  datos/              Una parte por persona: casos, clima, clinica; y union
-  warehouse.py        DuckDB (bronze / silver / gold)
-  pipeline.py         Orquestación · quality.py chequeos y reportes
-  models/             forecast.py (Modelo B) · clinical.py (Modelo A, pendiente)
-  triage.py           Reglas de orientación y señales de alarma
-  store.py            Preavisos en SQLite
-sql/                  macros, casos/, clima/, clinica/, union/
+  extract/            Descargas: casos por municipio, contornos, boletín, clima, cohorte
+  datos/              Limpieza y variables: municipios, mapa, casos, clima, clinica, dengue
+  models/             brote.py (municipios) · actual.py (departamentos) · forecast.py · clinical.py
+  vista_mapa.py       Colores, nombres y contornos de las páginas de mapa
+  triage.py, store.py Reglas de orientación y preavisos
+sql/                  Transformaciones de las vistas Paciente e IPS
 data/raw/             Fuentes descargadas + *.fuente.json (procedencia)
-data/gold/            Tablas oro, pronósticos, métricas y reportes de calidad
-tests/                Reglas, preavisos, unión semanal, pronóstico y páginas
+data/gold/            brote/ · actual/ y las tablas, métricas y reportes de lo demás
+tests/                Chequeos de datos, modelos y páginas
 ```
 
 ## Fuentes
 
 | Fuente | Uso |
 | --- | --- |
-| SIVIGILA (INS), datos.gov.co `wns8-p38i` | Casos semanales de dengue, Cali (`76001`, evento `210`) |
-| IDEAM, datos.gov.co `s54a-sgyg` y `sbwg-7ju4` | Lluvia y temperatura observadas (complemento, con huecos) |
-| ERA5 por Open-Meteo | Clima sin huecos para el modelo |
-| Cohorte de Malasia (Ngim et al.) | Modelo A experimental |
+| SIVIGILA (INS), datos.gov.co `4hyg-wa9d` y `wns8-p38i` | Casos semanales de dengue por municipio, 2007-2024 |
+| Boletín Epidemiológico Semanal 47 de 2026 (INS), tabla 13 | Casos recientes por departamento |
+| DIVIPOLA (DANE), datos.gov.co `gdxc-w37w` | Códigos, nombres y coordenadas |
+| geoBoundaries ADM2 (límites DANE 2020, CC BY 4.0) | Contornos municipales |
+| IDEAM y ERA5 por Open-Meteo | Clima del pronóstico de Cali |
+| Cohorte de Malasia y SINAN de Brasil 2026 | Modelo A experimental |
 
-Enlaces a los datos originales, citas y condiciones de uso: [docs/fuentes.md](docs/fuentes.md).
+Enlaces, citas y condiciones de uso: [docs/fuentes.md](docs/fuentes.md).
+
+## Límites
+
+- La alerta no usa clima ni población.
+- No hay datos de casos de 2025, y las cifras de 2026 son preliminares.
+- La página Hoy es por departamento: no dice qué municipios dentro de él están en riesgo.
+- Los municipios con menos de 20 casos en el último año no se evalúan (gris en el mapa).
+- Las acciones sugeridas las redactó el equipo; no son un protocolo oficial.
+- Todavía no se ha comprobado lo que ocurra después del 21 de noviembre de 2026.
+
+## Documentos
+
+[Diseño](docs/arquitectura.md) · [Modelos](docs/modelos.md) ·
+[Datos](docs/diccionario_de_datos.md) · [Fuentes](docs/fuentes.md) ·
+[Definición inicial del proyecto](docs/DengueRuta-definicion-del-proyecto.md) ·
+[Reparto del trabajo](docs/plan_equipo.md)
 
 ## Créditos
 

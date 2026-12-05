@@ -55,7 +55,7 @@ Las rutas de código son relativas a `src/dengue_ruta/` y las de oro a `data/gol
 | --- | --- | --- | --- |
 | 1 | Modelo B: pronóstico semanal (`dengue-ruta forecast`) | `models/forecast.py` | C3 |
 | 2 | Tablero IPS, despliegue y README | `app/pages/2_IPS.py`, `store.py` | C5 |
-| 3 | Modelo A (`clinica.load_training`) y vista paciente | `models/clinical.py`, `app/pages/1_Paciente.py`, `triage.py` | C3, C5 |
+| 3 | Modelo A (`dengue.load_training`) y vista paciente | `models/clinical.py`, `app/pages/1_Paciente.py`, `triage.py` | C3, C5 |
 
 La persona 2 ayuda a la 1 a probar variables de clima en el pronóstico.
 

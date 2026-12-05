@@ -1,0 +1,250 @@
+{
+  "personas": {
+    "total": 4999,
+    "desarrollo": 3749,
+    "prueba": 1250,
+    "con_dengue": 2484,
+    "por_origen": {
+      "brasil": 4638,
+      "malasia": 361
+    }
+  },
+  "variables": [
+    "edad",
+    "mujer",
+    "dias_sintomas",
+    "fiebre",
+    "dolor_cabeza",
+    "dolor_ojos",
+    "dolor_muscular",
+    "nauseas",
+    "vomito",
+    "erupcion",
+    "diabetes",
+    "hipertension"
+  ],
+  "criterio_seleccion": "el modelo más simple a menos de 0.01 del mejor AUC de desarrollo",
+  "modelo_seleccionado": "logistica",
+  "umbral_alta_sensibilidad": 0.416,
+  "desarrollo": {
+    "bayes_ingenuo": {
+      "auc": 0.57,
+      "desviacion": 0.013,
+      "exactitud": 0.555
+    },
+    "logistica": {
+      "auc": 0.582,
+      "desviacion": 0.011,
+      "exactitud": 0.561
+    },
+    "arbol": {
+      "auc": 0.563,
+      "desviacion": 0.016,
+      "exactitud": 0.551
+    },
+    "vecinos_knn": {
+      "auc": 0.566,
+      "desviacion": 0.017,
+      "exactitud": 0.553
+    },
+    "bosque": {
+      "auc": 0.585,
+      "desviacion": 0.01,
+      "exactitud": 0.564
+    },
+    "boosting": {
+      "auc": 0.574,
+      "desviacion": 0.014,
+      "exactitud": 0.554
+    }
+  },
+  "prueba": {
+    "bayes_ingenuo": {
+      "auc": 0.572,
+      "ic95_auc": "0.540 a 0.601",
+      "exactitud": 0.561,
+      "sensibilidad": 0.464,
+      "especificidad": 0.657,
+      "sens_corte_alto": 0.902,
+      "espec_corte_alto": 0.143
+    },
+    "logistica": {
+      "auc": 0.581,
+      "ic95_auc": "0.550 a 0.611",
+      "exactitud": 0.555,
+      "sensibilidad": 0.536,
+      "especificidad": 0.574,
+      "sens_corte_alto": 0.892,
+      "espec_corte_alto": 0.159
+    },
+    "arbol": {
+      "auc": 0.56,
+      "ic95_auc": "0.529 a 0.591",
+      "exactitud": 0.551,
+      "sensibilidad": 0.535,
+      "especificidad": 0.568,
+      "sens_corte_alto": 0.911,
+      "espec_corte_alto": 0.116
+    },
+    "vecinos_knn": {
+      "auc": 0.578,
+      "ic95_auc": "0.548 a 0.610",
+      "exactitud": 0.555,
+      "sensibilidad": 0.494,
+      "especificidad": 0.615,
+      "sens_corte_alto": 0.903,
+      "espec_corte_alto": 0.169
+    },
+    "bosque": {
+      "auc": 0.584,
+      "ic95_auc": "0.552 a 0.615",
+      "exactitud": 0.564,
+      "sensibilidad": 0.525,
+      "especificidad": 0.603,
+      "sens_corte_alto": 0.86,
+      "espec_corte_alto": 0.207
+    },
+    "boosting": {
+      "auc": 0.578,
+      "ic95_auc": "0.547 a 0.608",
+      "exactitud": 0.558,
+      "sensibilidad": 0.48,
+      "especificidad": 0.634,
+      "sens_corte_alto": 0.937,
+      "espec_corte_alto": 0.102
+    },
+    "sin_informacion": {
+      "auc": 0.5,
+      "ic95_auc": "0.500 a 0.500",
+      "exactitud": 0.503,
+      "sensibilidad": 0.0,
+      "especificidad": 1.0,
+      "sens_corte_alto": 1.0,
+      "espec_corte_alto": 0.0
+    },
+    "regla_oms_simplificada": {
+      "auc": 0.518,
+      "ic95_auc": "0.490 a 0.546",
+      "exactitud": 0.517,
+      "sensibilidad": 0.494,
+      "especificidad": 0.539,
+      "sens_corte_alto": 0.966,
+      "espec_corte_alto": 0.035
+    }
+  },
+  "diferencias_del_elegido": [
+    {
+      "frente a": "bayes_ingenuo",
+      "diferencia de AUC": 0.009,
+      "ic95": "-0.005 a 0.025"
+    },
+    {
+      "frente a": "arbol",
+      "diferencia de AUC": 0.021,
+      "ic95": "-0.003 a 0.045"
+    },
+    {
+      "frente a": "vecinos_knn",
+      "diferencia de AUC": 0.003,
+      "ic95": "-0.023 a 0.028"
+    },
+    {
+      "frente a": "bosque",
+      "diferencia de AUC": -0.003,
+      "ic95": "-0.021 a 0.015"
+    },
+    {
+      "frente a": "boosting",
+      "diferencia de AUC": 0.003,
+      "ic95": "-0.014 a 0.020"
+    },
+    {
+      "frente a": "regla_oms_simplificada",
+      "diferencia de AUC": 0.063,
+      "ic95": "0.030 a 0.098"
+    }
+  ],
+  "fallas_del_elegido": [
+    {
+      "grupo": "Brasil",
+      "personas": 1160,
+      "auc": 0.589,
+      "sensibilidad": 0.529,
+      "especificidad": 0.598
+    },
+    {
+      "grupo": "Malasia",
+      "personas": 90,
+      "auc": 0.508,
+      "sensibilidad": 0.634,
+      "especificidad": 0.286
+    },
+    {
+      "grupo": "Brasil, solo pruebas PCR",
+      "personas": 302,
+      "auc": 0.504,
+      "sensibilidad": 0.524,
+      "especificidad": 0.416
+    },
+    {
+      "grupo": "18 a 39 años",
+      "personas": 700,
+      "auc": 0.565,
+      "sensibilidad": 0.375,
+      "especificidad": 0.711
+    },
+    {
+      "grupo": "40 años o más",
+      "personas": 550,
+      "auc": 0.567,
+      "sensibilidad": 0.711,
+      "especificidad": 0.369
+    },
+    {
+      "grupo": "0 a 2 días de síntomas",
+      "personas": 583,
+      "auc": 0.561,
+      "sensibilidad": 0.356,
+      "especificidad": 0.742
+    },
+    {
+      "grupo": "3 días o más",
+      "personas": 667,
+      "auc": 0.572,
+      "sensibilidad": 0.667,
+      "especificidad": 0.397
+    },
+    {
+      "grupo": "con fiebre",
+      "personas": 1044,
+      "auc": 0.573,
+      "sensibilidad": 0.599,
+      "especificidad": 0.492
+    },
+    {
+      "grupo": "sin fiebre",
+      "personas": 206,
+      "auc": 0.533,
+      "sensibilidad": 0.141,
+      "especificidad": 0.917
+    }
+  ],
+  "entrenado_en_brasil_probado_en_malasia": {
+    "auc": 0.541,
+    "ic95_auc": "0.481 a 0.602"
+  },
+  "importancia": {
+    "edad": 0.0263,
+    "fiebre": 0.0217,
+    "dias_sintomas": 0.018,
+    "erupcion": 0.0109,
+    "dolor_cabeza": 0.0052,
+    "dolor_ojos": 0.0029,
+    "mujer": 0.0009,
+    "nauseas": -0.0,
+    "hipertension": -0.0006,
+    "vomito": -0.0007,
+    "dolor_muscular": -0.0015,
+    "diabetes": -0.0018
+  }
+}

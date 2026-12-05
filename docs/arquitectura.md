@@ -1,5 +1,28 @@
 # Arquitectura
 
+## Alerta de brotes
+
+```mermaid
+flowchart LR
+  H["SIVIGILA por municipio 2007-2024"] --> T["datos/municipios.py: canal y variables"]
+  T --> B["models/brote.py"] --> PM["Página Mapa (historial)"]
+  H --> A["models/actual.py"]
+  BO["Boletín INS 47, tabla 13"] --> A --> PH["Página Hoy"]
+  G["Contornos geoBoundaries"] --> M["datos/mapa.py"] --> PM
+  M --> PH
+```
+
+- **Dos niveles.** Por municipio se demuestra el método con años completos; por departamento se
+  estima el presente, porque lo más reciente disponible es el boletín.
+- **Las variables solo usan el pasado.** Una prueba cambia el futuro y comprueba que no varían.
+- **Se elige con 2022 y se prueba con 2023-2024.**
+- **Dos definiciones de "lo esperado".** Municipios: los 5 años anteriores. Departamentos: 5 años
+  que terminan dos años antes (falta 2025), sin el más alto.
+- **Contornos.** El archivo no trae códigos: se cruzan por nombre y ubicación (1.121 de 1.122;
+  sin contorno, Nuevo Belén de Bajirá).
+
+## Vistas Paciente e IPS
+
 ```mermaid
 flowchart LR
   S["SIVIGILA"] --> C["sql/casos"] --> GC[("casos_semanales")]
@@ -8,7 +31,9 @@ flowchart LR
   GC --> U[("series_semanales")]
   GK --> U
   U --> M["Modelo B"] --> IPS["Vista IPS"]
-  GL --> A["Modelo A (experimental)"]
+  GL --> D["sql/brasil"]
+  BR["SINAN Brasil"] --> D --> GD[("casos_dengue")]
+  GD --> A["Modelo A (experimental)"]
   PAC["Vista paciente"] -- "triage.py" --> PAC
   PAC -- "preaviso voluntario" --> Q[("SQLite: preavisos_demo")]
   Q --> IPS
@@ -23,7 +48,7 @@ flowchart LR
   pero sus estaciones automáticas de Cali tienen huecos largos (en 2023 solo 12 de 52 semanas
   tienen lluvia). La cobertura por año queda en `calidad_clima.md`.
 - **Las reglas de seguridad mandan.** El Modelo A nunca cambia la ruta de atención.
-- **El modelo se elige con 2023 y se evalúa con 2024.**
+- **El modelo se elige con 2023 y se evalúa con 2024.** Resultados: [modelos.md](modelos.md).
 
 ## Límites conocidos
 

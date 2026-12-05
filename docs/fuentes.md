@@ -6,6 +6,33 @@ Las copias del repositorio se descargaron el 4 de diciembre de 2026.
 
 ## Datos que usa el proyecto
 
+### SIVIGILA: casos semanales de dengue por municipio, 2007-2024
+
+- Histórico 2007-2022: <https://www.datos.gov.co/d/4hyg-wa9d>
+- Reciente 2022-2024: <https://www.datos.gov.co/d/wns8-p38i> (se usa desde 2023)
+- En el repo: `data/raw/municipios/`. Eventos 210 (dengue) y 220 (dengue grave)
+- Comando: `python -m dengue_ruta.extract.sivigila_municipios`
+- Comprobación: 2022 está en ambos conjuntos y suma lo mismo, 67.031 casos
+- Se descartan 11.413 casos sin municipio identificado (0,7 %)
+
+### DIVIPOLA: códigos y coordenadas de municipios
+
+- <https://www.datos.gov.co/d/gdxc-w37w> (DANE). En el repo: `data/raw/municipios/divipola.csv`
+
+### Boletín Epidemiológico Semanal 47 de 2026 (INS)
+
+- <https://www.ins.gov.co/buscador-eventos/BoletinEpidemiologico/2026_Boletin_epidemiologico_semana_47.pdf>
+- Tabla 13 (página 22 del PDF): casos por departamento y distrito, semanas 39-42 y 43-46
+- Tabla 14: situación de cada territorio, usada solo para comparar
+- En el repo: `data/raw/boletin/`. El programa comprueba que las filas sumen el total nacional
+- Las cifras son preliminares
+
+### Contornos municipales (geoBoundaries)
+
+- <https://www.geoboundaries.org> · Colombia ADM2, límites del DANE de 2020, CC BY 4.0
+- En el repo: `data/raw/mapa/` (original) y `data/gold/brote/municipios.geojson` (aligerado)
+- Comandos: `python -m dengue_ruta.extract.limites` y `python -m dengue_ruta.datos.mapa`
+
 ### SIVIGILA: casos semanales de dengue en Cali
 
 - Ficha: <https://www.datos.gov.co/d/wns8-p38i>
@@ -47,6 +74,18 @@ Las copias del repositorio se descargaron el 4 de diciembre de 2026.
   CC BY 4.0 por defecto. No verificamos la licencia propia del archivo suplementario, y el
   repositorio de GitHub de donde se copió no tiene licencia. Citar siempre a los autores y no
   intentar identificar a nadie.
+
+### SINAN: notificaciones de dengue de Brasil, 2026
+
+- Publica: Ministerio de Salud de Brasil. Portal de datos abiertos:
+  <https://opendatasus.saude.gov.br/dataset/>
+- Archivo usado: `DENGBR26.csv` (509.493 notificaciones, del 4 de enero al 22 de noviembre de
+  2026). **Falta anotar el enlace exacto de donde se descargó.**
+- Dónde ponerlo: `data/raw/brasil/DENGBR26.csv`. Pesa 136 MB y no está en git.
+- En el repo: solo la muestra sin identificadores, `data/gold/clinica/casos_dengue.csv`
+  (4.638 adultos de Brasil y 361 de Malasia)
+- Comando: `dengue-ruta run dengue`
+- El archivo no trae casos descartados (`CLASSI_FIN` = 5).
 
 ## Fuentes sugeridas por el reto que aún no usamos
 

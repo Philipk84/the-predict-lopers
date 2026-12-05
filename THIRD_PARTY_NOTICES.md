@@ -27,3 +27,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+# Datos de terceros
+
+Contornos municipales (`data/raw/mapa/` y `data/gold/brote/municipios.geojson`, este último
+simplificado y con códigos DIVIPOLA añadidos): geoBoundaries (<https://www.geoboundaries.org>),
+Colombia ADM2, a partir de límites del DANE de 2020, bajo CC BY 4.0.

@@ -1,14 +1,41 @@
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
+build/
+dist/
 .venv/
+venv/
+env/
 .pytest_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Secretos y configuración local
+.env
+.env.*
+.streamlit/secrets.toml
+.claude/
+.vscode/
+.idea/
+
+# Sistema operativo y Office
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+*.log
+
 # Bodega y base de la app (se regeneran)
 data/*.duckdb
 data/*.duckdb.wal
 data/*.db
-.streamlit/secrets.toml
-.claude/
-Thumbs.db
-.DS_Store
+
+# Fuentes que no se suben (ver docs/fuentes.md): microdatos de Brasil (136 MB) y boletines en PDF
+data/raw/brasil/*.csv
+data/raw/boletin/*.pdf
+
+# Material de los organizadores del reto: no es parte del proyecto
+docs/*Hackathon - Participantes.*

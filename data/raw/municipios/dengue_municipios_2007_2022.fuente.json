@@ -1,0 +1,11 @@
+{
+  "url": "https://www.datos.gov.co/resource/4hyg-wa9d.json",
+  "parametros": {
+    "$select": "ano,semana,cod_eve,cod_mun_o,conteo",
+    "$where": "cod_eve in ('210','220')",
+    "$order": ":id",
+    "$limit": "500000"
+  },
+  "descargado_utc": "2026-12-05T01:05:22+00:00",
+  "filas": 222120
+}

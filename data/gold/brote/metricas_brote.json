@@ -1,0 +1,288 @@
+{
+  "calidad": {
+    "filas_entrada": 269391,
+    "casos_entrada": 1633863,
+    "casos_sin_municipio": 11413,
+    "casos_semana_invalida": 0,
+    "duplicados": 0,
+    "municipios": 1078,
+    "semanas": 939,
+    "casos_salida": 1622450
+  },
+  "filas": {
+    "entrenamiento": 197352,
+    "prueba": 49149
+  },
+  "municipios_evaluados": 729,
+  "frecuencia_brote_prueba": 0.377,
+  "brotes_nuevos_frecuencia": 0.129,
+  "elegido": "bosque",
+  "desarrollo_2022": [
+    {
+      "modelo": "sigue_en_brote",
+      "precision_promedio": 0.659,
+      "auc": 0.881,
+      "aciertos_top50": 0.642,
+      "aciertos_avisos": 0.623,
+      "brotes_detectados": 0.646,
+      "nuevos_precision_promedio": 0.219,
+      "nuevos_aciertos_top50": 0.234
+    },
+    {
+      "modelo": "cerca_del_limite",
+      "precision_promedio": 0.684,
+      "auc": 0.901,
+      "aciertos_top50": 0.683,
+      "aciertos_avisos": 0.659,
+      "brotes_detectados": 0.684,
+      "nuevos_precision_promedio": 0.307,
+      "nuevos_aciertos_top50": 0.27
+    },
+    {
+      "modelo": "logistica",
+      "precision_promedio": 0.745,
+      "auc": 0.908,
+      "aciertos_top50": 0.727,
+      "aciertos_avisos": 0.683,
+      "brotes_detectados": 0.709,
+      "nuevos_precision_promedio": 0.349,
+      "nuevos_aciertos_top50": 0.267
+    },
+    {
+      "modelo": "bosque",
+      "precision_promedio": 0.802,
+      "auc": 0.928,
+      "aciertos_top50": 0.752,
+      "aciertos_avisos": 0.706,
+      "brotes_detectados": 0.733,
+      "nuevos_precision_promedio": 0.43,
+      "nuevos_aciertos_top50": 0.299
+    },
+    {
+      "modelo": "boosting",
+      "precision_promedio": 0.806,
+      "auc": 0.929,
+      "aciertos_top50": 0.751,
+      "aciertos_avisos": 0.703,
+      "brotes_detectados": 0.729,
+      "nuevos_precision_promedio": 0.444,
+      "nuevos_aciertos_top50": 0.299
+    }
+  ],
+  "prueba_2023_2024": [
+    {
+      "modelo": "sigue_en_brote",
+      "precision_promedio": 0.8,
+      "auc": 0.874,
+      "aciertos_top50": 0.864,
+      "aciertos_avisos": 0.726,
+      "brotes_detectados": 0.758,
+      "nuevos_precision_promedio": 0.238,
+      "nuevos_aciertos_top50": 0.27
+    },
+    {
+      "modelo": "cerca_del_limite",
+      "precision_promedio": 0.815,
+      "auc": 0.891,
+      "aciertos_top50": 0.863,
+      "aciertos_avisos": 0.749,
+      "brotes_detectados": 0.781,
+      "nuevos_precision_promedio": 0.297,
+      "nuevos_aciertos_top50": 0.345
+    },
+    {
+      "modelo": "logistica",
+      "precision_promedio": 0.86,
+      "auc": 0.909,
+      "aciertos_top50": 0.917,
+      "aciertos_avisos": 0.77,
+      "brotes_detectados": 0.803,
+      "nuevos_precision_promedio": 0.355,
+      "nuevos_aciertos_top50": 0.372
+    },
+    {
+      "modelo": "bosque",
+      "precision_promedio": 0.9,
+      "auc": 0.931,
+      "aciertos_top50": 0.963,
+      "aciertos_avisos": 0.788,
+      "brotes_detectados": 0.821,
+      "nuevos_precision_promedio": 0.479,
+      "nuevos_aciertos_top50": 0.422
+    },
+    {
+      "modelo": "boosting",
+      "precision_promedio": 0.903,
+      "auc": 0.932,
+      "aciertos_top50": 0.964,
+      "aciertos_avisos": 0.79,
+      "brotes_detectados": 0.824,
+      "nuevos_precision_promedio": 0.486,
+      "nuevos_aciertos_top50": 0.43
+    }
+  ],
+  "por_ano": {
+    "2023": [
+      {
+        "modelo": "sigue_en_brote",
+        "precision_promedio": 0.754,
+        "auc": 0.874,
+        "aciertos_top50": 0.803,
+        "aciertos_avisos": 0.711,
+        "brotes_detectados": 0.706,
+        "nuevos_precision_promedio": 0.26,
+        "nuevos_aciertos_top50": 0.289
+      },
+      {
+        "modelo": "cerca_del_limite",
+        "precision_promedio": 0.774,
+        "auc": 0.893,
+        "aciertos_top50": 0.815,
+        "aciertos_avisos": 0.734,
+        "brotes_detectados": 0.729,
+        "nuevos_precision_promedio": 0.332,
+        "nuevos_aciertos_top50": 0.353
+      },
+      {
+        "modelo": "logistica",
+        "precision_promedio": 0.818,
+        "auc": 0.903,
+        "aciertos_top50": 0.876,
+        "aciertos_avisos": 0.756,
+        "brotes_detectados": 0.75,
+        "nuevos_precision_promedio": 0.37,
+        "nuevos_aciertos_top50": 0.353
+      },
+      {
+        "modelo": "bosque",
+        "precision_promedio": 0.869,
+        "auc": 0.924,
+        "aciertos_top50": 0.934,
+        "aciertos_avisos": 0.777,
+        "brotes_detectados": 0.772,
+        "nuevos_precision_promedio": 0.48,
+        "nuevos_aciertos_top50": 0.4
+      },
+      {
+        "modelo": "boosting",
+        "precision_promedio": 0.869,
+        "auc": 0.924,
+        "aciertos_top50": 0.938,
+        "aciertos_avisos": 0.776,
+        "brotes_detectados": 0.771,
+        "nuevos_precision_promedio": 0.478,
+        "nuevos_aciertos_top50": 0.405
+      }
+    ],
+    "2024": [
+      {
+        "modelo": "sigue_en_brote",
+        "precision_promedio": 0.824,
+        "auc": 0.874,
+        "aciertos_top50": 0.93,
+        "aciertos_avisos": 0.734,
+        "brotes_detectados": 0.786,
+        "nuevos_precision_promedio": 0.226,
+        "nuevos_aciertos_top50": 0.25
+      },
+      {
+        "modelo": "cerca_del_limite",
+        "precision_promedio": 0.836,
+        "auc": 0.89,
+        "aciertos_top50": 0.916,
+        "aciertos_avisos": 0.757,
+        "brotes_detectados": 0.81,
+        "nuevos_precision_promedio": 0.278,
+        "nuevos_aciertos_top50": 0.337
+      },
+      {
+        "modelo": "logistica",
+        "precision_promedio": 0.883,
+        "auc": 0.914,
+        "aciertos_top50": 0.961,
+        "aciertos_avisos": 0.778,
+        "brotes_detectados": 0.833,
+        "nuevos_precision_promedio": 0.353,
+        "nuevos_aciertos_top50": 0.393
+      },
+      {
+        "modelo": "bosque",
+        "precision_promedio": 0.917,
+        "auc": 0.934,
+        "aciertos_top50": 0.994,
+        "aciertos_avisos": 0.793,
+        "brotes_detectados": 0.849,
+        "nuevos_precision_promedio": 0.481,
+        "nuevos_aciertos_top50": 0.447
+      },
+      {
+        "modelo": "boosting",
+        "precision_promedio": 0.919,
+        "auc": 0.936,
+        "aciertos_top50": 0.993,
+        "aciertos_avisos": 0.797,
+        "brotes_detectados": 0.853,
+        "nuevos_precision_promedio": 0.495,
+        "nuevos_aciertos_top50": 0.457
+      }
+    ]
+  },
+  "ic95_diferencia_precision_promedio": {
+    "sigue_en_brote": {
+      "todos": [
+        0.079,
+        0.128
+      ],
+      "nuevos": [
+        0.211,
+        0.264
+      ]
+    },
+    "cerca_del_limite": {
+      "todos": [
+        0.065,
+        0.113
+      ],
+      "nuevos": [
+        0.148,
+        0.206
+      ]
+    }
+  },
+  "calibracion": [
+    {
+      "probabilidad_dada": "0-10 %",
+      "casos": 17325,
+      "promedio_dado": 0.03,
+      "brotes_reales": 0.02
+    },
+    {
+      "probabilidad_dada": "10-25 %",
+      "casos": 8028,
+      "promedio_dado": 0.17,
+      "brotes_reales": 0.17
+    },
+    {
+      "probabilidad_dada": "25-50 %",
+      "casos": 7294,
+      "promedio_dado": 0.36,
+      "brotes_reales": 0.39
+    },
+    {
+      "probabilidad_dada": "50-75 %",
+      "casos": 5958,
+      "promedio_dado": 0.63,
+      "brotes_reales": 0.67
+    },
+    {
+      "probabilidad_dada": "75-100 %",
+      "casos": 10544,
+      "promedio_dado": 0.91,
+      "brotes_reales": 0.95
+    }
+  ],
+  "brier": {
+    "modelo": 0.1025,
+    "frecuencia_historica": 0.2673
+  }
+}

@@ -13,7 +13,8 @@ SINTOMAS = (
 
 def test_clinica_conserva_desconocidos_y_excluye_laboratorio(paths, monkeypatch):
     base = {"Gender": "Female", "Exact_Days_fever": "3", "VitalSign_Temp": "38.2",
-            "Result_platelet": "100", **dict.fromkeys(SINTOMAS, "Yes")}
+            "Result_platelet": "100", "PastHO_diabetes": "No", "PastHO_hypertension": "Yes",
+            **dict.fromkeys(SINTOMAS, "Yes")}
     raw = pd.DataFrame(
         [
             base | {"PEID": "1", "AgeEnrol": "30.5", "CNS_headache": "Do not know",

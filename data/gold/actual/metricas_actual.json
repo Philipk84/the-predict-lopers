@@ -1,0 +1,168 @@
+{
+  "coincide_con_ins": 32,
+  "datos_hasta": "2026-11-21",
+  "aviso_desde": "2026-11-22",
+  "aviso_hasta": "2026-12-19",
+  "territorios": 37,
+  "elegido": "bosque",
+  "frecuencia_brote_prueba": 0.626,
+  "desarrollo_2022": [
+    {
+      "modelo": "sigue_en_brote",
+      "precision_promedio": 0.888,
+      "auc": 0.937,
+      "aciertos_de_los_avisos": 0.814,
+      "brotes_detectados": 0.803,
+      "nuevos_precision_promedio": 0.318
+    },
+    {
+      "modelo": "cerca_del_limite",
+      "precision_promedio": 0.939,
+      "auc": 0.968,
+      "aciertos_de_los_avisos": 0.857,
+      "brotes_detectados": 0.878,
+      "nuevos_precision_promedio": 0.718
+    },
+    {
+      "modelo": "logistica",
+      "precision_promedio": 0.943,
+      "auc": 0.968,
+      "aciertos_de_los_avisos": 0.876,
+      "brotes_detectados": 0.848,
+      "nuevos_precision_promedio": 0.706
+    },
+    {
+      "modelo": "bosque",
+      "precision_promedio": 0.955,
+      "auc": 0.973,
+      "aciertos_de_los_avisos": 0.885,
+      "brotes_detectados": 0.837,
+      "nuevos_precision_promedio": 0.745
+    },
+    {
+      "modelo": "boosting",
+      "precision_promedio": 0.951,
+      "auc": 0.971,
+      "aciertos_de_los_avisos": 0.881,
+      "brotes_detectados": 0.842,
+      "nuevos_precision_promedio": 0.738
+    }
+  ],
+  "prueba_2023_2024": [
+    {
+      "modelo": "sigue_en_brote",
+      "precision_promedio": 0.953,
+      "auc": 0.933,
+      "aciertos_de_los_avisos": 0.898,
+      "brotes_detectados": 0.893,
+      "nuevos_precision_promedio": 0.403
+    },
+    {
+      "modelo": "cerca_del_limite",
+      "precision_promedio": 0.971,
+      "auc": 0.961,
+      "aciertos_de_los_avisos": 0.923,
+      "brotes_detectados": 0.922,
+      "nuevos_precision_promedio": 0.653
+    },
+    {
+      "modelo": "logistica",
+      "precision_promedio": 0.975,
+      "auc": 0.964,
+      "aciertos_de_los_avisos": 0.936,
+      "brotes_detectados": 0.914,
+      "nuevos_precision_promedio": 0.641
+    },
+    {
+      "modelo": "bosque",
+      "precision_promedio": 0.981,
+      "auc": 0.97,
+      "aciertos_de_los_avisos": 0.943,
+      "brotes_detectados": 0.909,
+      "nuevos_precision_promedio": 0.698
+    },
+    {
+      "modelo": "boosting",
+      "precision_promedio": 0.981,
+      "auc": 0.97,
+      "aciertos_de_los_avisos": 0.934,
+      "brotes_detectados": 0.907,
+      "nuevos_precision_promedio": 0.71
+    }
+  ],
+  "prueba_con_retraso": [
+    {
+      "modelo": "sigue_en_brote",
+      "precision_promedio": 0.953,
+      "auc": 0.933,
+      "aciertos_de_los_avisos": 0.932,
+      "brotes_detectados": 0.812,
+      "nuevos_precision_promedio": 0.564
+    },
+    {
+      "modelo": "cerca_del_limite",
+      "precision_promedio": 0.97,
+      "auc": 0.961,
+      "aciertos_de_los_avisos": 0.957,
+      "brotes_detectados": 0.846,
+      "nuevos_precision_promedio": 0.759
+    },
+    {
+      "modelo": "logistica",
+      "precision_promedio": 0.975,
+      "auc": 0.964,
+      "aciertos_de_los_avisos": 0.975,
+      "brotes_detectados": 0.783,
+      "nuevos_precision_promedio": 0.76
+    },
+    {
+      "modelo": "bosque",
+      "precision_promedio": 0.98,
+      "auc": 0.968,
+      "aciertos_de_los_avisos": 0.977,
+      "brotes_detectados": 0.797,
+      "nuevos_precision_promedio": 0.808
+    },
+    {
+      "modelo": "boosting",
+      "precision_promedio": 0.979,
+      "auc": 0.966,
+      "aciertos_de_los_avisos": 0.973,
+      "brotes_detectados": 0.761,
+      "nuevos_precision_promedio": 0.798
+    }
+  ],
+  "calibracion": [
+    {
+      "probabilidad_dada": "0-10 %",
+      "casos": 809,
+      "promedio_dado": 0.03,
+      "brotes_reales": 0.02
+    },
+    {
+      "probabilidad_dada": "10-25 %",
+      "casos": 288,
+      "promedio_dado": 0.16,
+      "brotes_reales": 0.18
+    },
+    {
+      "probabilidad_dada": "25-50 %",
+      "casos": 370,
+      "promedio_dado": 0.37,
+      "brotes_reales": 0.39
+    },
+    {
+      "probabilidad_dada": "50-75 %",
+      "casos": 407,
+      "promedio_dado": 0.63,
+      "brotes_reales": 0.77
+    },
+    {
+      "probabilidad_dada": "75-100 %",
+      "casos": 1826,
+      "promedio_dado": 0.94,
+      "brotes_reales": 0.98
+    }
+  ],
+  "brier": 0.0695
+}

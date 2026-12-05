@@ -62,3 +62,8 @@ CREATE OR REPLACE MACRO parse_date_text(value) AS (
         try_cast(split_part(trim(CAST(value AS VARCHAR)), ' ', 1) AS DATE)
     )
 );
+
+-- Códigos de SINAN (Brasil): 1 = sí, 2 = no; lo demás es desconocido.
+CREATE OR REPLACE MACRO si_no_br(value) AS (
+    CASE trim(CAST(value AS VARCHAR)) WHEN '1' THEN 1 WHEN '2' THEN 0 END
+);

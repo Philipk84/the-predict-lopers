@@ -1,14 +1,16 @@
 [project]
 name = "dengue-ruta"
 version = "0.1.0"
-description = "Orientación a pacientes con síntomas de dengue y preparación de IPS en Cali."
+description = "Alerta temprana de brotes de dengue en Colombia, con vistas para pacientes e IPS."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "duckdb>=1.4",
+    "numpy>=1.26",
     "pandas>=2.2,<4",
     "polars>=1.30",
     "pyarrow>=18",
+    "pydeck>=0.9",
     "scikit-learn>=1.5",
     "streamlit>=1.40",
     "xlrd>=2.0",

@@ -29,5 +29,7 @@ SELECT
     si_no("GIT_diarrhea") AS diarrea,
     si_no("Resp_cough") AS tos,
     si_no("Resp_sore_throat") AS dolor_garganta,
-    si_no("Resp_runny_nose") AS secrecion_nasal
+    si_no("Resp_runny_nose") AS secrecion_nasal,
+    si_no("PastHO_diabetes") AS diabetes,
+    si_no("PastHO_hypertension") AS hipertension
 FROM bronze.clinica;

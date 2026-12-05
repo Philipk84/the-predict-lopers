@@ -33,6 +33,8 @@ Generado por `dengue-ruta run`.
 | `tos` | 0 |
 | `dolor_garganta` | 0 |
 | `secrecion_nasal` | 0 |
+| `diabetes` | 0 |
+| `hipertension` | 0 |
 | `temperatura_dudosa` | 0 |
 
 ## Ejemplos por clase

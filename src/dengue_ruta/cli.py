@@ -1,4 +1,4 @@
-"""Línea de comandos: dengue-ruta {download,run,forecast}."""
+"""Línea de comandos: dengue-ruta {download,run,forecast,clinical}."""
 
 from __future__ import annotations
 
@@ -20,7 +20,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     download.add_argument("sources", nargs="+", choices=SOURCES)
     run = sub.add_parser("run", help="Construye las tablas oro y sus reportes.")
     run.add_argument("part", nargs="?", default="todo", choices=("todo", *pipeline.PARTS))
-    sub.add_parser("forecast", help="Evalúa los modelos de pronóstico.")
+    sub.add_parser("forecast", help="Compara los modelos de pronóstico (Modelo B).")
+    sub.add_parser("clinical", help="Compara los modelos clínicos (Modelo A).")
     args = parser.parse_args(argv)
     paths = Paths()
 
@@ -41,6 +42,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             for check in checks:
                 print(f"  {check}")
         return int(any(has_errors(checks) for checks in results.values()))
+
+    if args.command == "clinical":
+        from dengue_ruta.models import clinical
+
+        summary = clinical.run(paths.gold)
+        print("Modelo seleccionado:", summary["modelo_seleccionado"])
+        for name, values in summary["prueba"].items():
+            print(f"  {name}: {values}")
+        return 0
 
     from dengue_ruta.models import forecast
 

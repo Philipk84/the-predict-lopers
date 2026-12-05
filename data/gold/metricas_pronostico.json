@@ -1,33 +1,243 @@
 {
   "umbral": 229.5,
   "criterio_umbral": "percentil 75 de los conteos de desarrollo",
+  "criterio_seleccion": "el modelo más simple a menos de 5 % del mejor MAE de 2023",
   "modelo_seleccionado": "persistencia",
   "mae_validacion_2023": {
     "persistencia": 26.8,
-    "poisson_historia": 188.5,
-    "poisson_clima": 151.8
+    "media_movil_4": 35.8,
+    "ridge_cambio": 28.4,
+    "ridge_cambio_clima": 32.5,
+    "poisson_niveles": 29.9,
+    "poisson_niveles_clima": 31.9,
+    "bosque_cambio_clima": 28.8
   },
   "prueba_2024": {
     "persistencia": {
       "mae": 58.3,
+      "rmse": 82.6,
       "semanas_altas": 40,
       "detectadas": 39,
       "omitidas": 1,
-      "falsas_alertas": 2
+      "falsas_alertas": 2,
+      "mae_vs_persistencia_%": -0.0,
+      "ic95_diferencia": "0.0 a 0.0"
     },
-    "poisson_historia": {
-      "mae": 135.0,
+    "media_movil_4": {
+      "mae": 93.1,
+      "rmse": 121.9,
       "semanas_altas": 40,
       "detectadas": 40,
       "omitidas": 0,
-      "falsas_alertas": 2
+      "falsas_alertas": 2,
+      "mae_vs_persistencia_%": 59.7,
+      "ic95_diferencia": "11.5 a 61.0"
     },
-    "poisson_clima": {
-      "mae": 118.0,
+    "ridge_cambio": {
+      "mae": 72.2,
+      "rmse": 93.9,
+      "semanas_altas": 40,
+      "detectadas": 39,
+      "omitidas": 1,
+      "falsas_alertas": 1,
+      "mae_vs_persistencia_%": 23.8,
+      "ic95_diferencia": "2.0 a 31.1"
+    },
+    "ridge_cambio_clima": {
+      "mae": 72.5,
+      "rmse": 91.8,
+      "semanas_altas": 40,
+      "detectadas": 39,
+      "omitidas": 1,
+      "falsas_alertas": 2,
+      "mae_vs_persistencia_%": 24.3,
+      "ic95_diferencia": "-0.6 a 34.7"
+    },
+    "poisson_niveles": {
+      "mae": 68.3,
+      "rmse": 91.2,
+      "semanas_altas": 40,
+      "detectadas": 39,
+      "omitidas": 1,
+      "falsas_alertas": 1,
+      "mae_vs_persistencia_%": 17.1,
+      "ic95_diferencia": "-3.7 a 30.2"
+    },
+    "poisson_niveles_clima": {
+      "mae": 74.4,
+      "rmse": 92.8,
       "semanas_altas": 40,
       "detectadas": 40,
       "omitidas": 0,
-      "falsas_alertas": 2
+      "falsas_alertas": 2,
+      "mae_vs_persistencia_%": 27.6,
+      "ic95_diferencia": "2.0 a 34.9"
+    },
+    "bosque_cambio_clima": {
+      "mae": 70.7,
+      "rmse": 95.0,
+      "semanas_altas": 40,
+      "detectadas": 39,
+      "omitidas": 1,
+      "falsas_alertas": 2,
+      "mae_vs_persistencia_%": 21.3,
+      "ic95_diferencia": "1.0 a 27.6"
+    }
+  },
+  "error_por_fase_2023": [
+    {
+      "fase": "sube más de 10 %",
+      "semanas": 18,
+      "persistencia": 43.4,
+      "media_movil_4": 49.6,
+      "ridge_cambio": 38.2,
+      "ridge_cambio_clima": 43.1,
+      "poisson_niveles": 34.2,
+      "poisson_niveles_clima": 41.5,
+      "bosque_cambio_clima": 38.4
+    },
+    {
+      "fase": "estable",
+      "semanas": 25,
+      "persistencia": 12.5,
+      "media_movil_4": 30.5,
+      "ridge_cambio": 18.2,
+      "ridge_cambio_clima": 24.5,
+      "poisson_niveles": 24.0,
+      "poisson_niveles_clima": 23.9,
+      "bosque_cambio_clima": 18.9
+    },
+    {
+      "fase": "baja más de 10 %",
+      "semanas": 9,
+      "persistencia": 33.4,
+      "media_movil_4": 22.7,
+      "ridge_cambio": 37.1,
+      "ridge_cambio_clima": 33.8,
+      "poisson_niveles": 38.0,
+      "poisson_niveles_clima": 35.1,
+      "bosque_cambio_clima": 37.1
+    }
+  ],
+  "error_por_fase_2024": [
+    {
+      "fase": "sube más de 10 %",
+      "semanas": 9,
+      "persistencia": 122.3,
+      "media_movil_4": 129.2,
+      "ridge_cambio": 79.4,
+      "ridge_cambio_clima": 89.6,
+      "poisson_niveles": 74.0,
+      "poisson_niveles_clima": 88.5,
+      "bosque_cambio_clima": 90.7
+    },
+    {
+      "fase": "estable",
+      "semanas": 31,
+      "persistencia": 26.9,
+      "media_movil_4": 62.4,
+      "ridge_cambio": 53.5,
+      "ridge_cambio_clima": 53.1,
+      "poisson_niveles": 53.2,
+      "poisson_niveles_clima": 60.9,
+      "bosque_cambio_clima": 47.9
+    },
+    {
+      "fase": "baja más de 10 %",
+      "semanas": 12,
+      "persistencia": 91.5,
+      "media_movil_4": 145.6,
+      "ridge_cambio": 115.3,
+      "ridge_cambio_clima": 109.9,
+      "poisson_niveles": 102.9,
+      "poisson_niveles_clima": 98.7,
+      "bosque_cambio_clima": 114.6
+    }
+  ],
+  "horizontes": {
+    "1": {
+      "elegido_en_2023": "persistencia",
+      "mae_2023": {
+        "persistencia": 26.8,
+        "media_movil_4": 35.8,
+        "ridge_cambio": 28.4,
+        "ridge_cambio_clima": 32.5,
+        "poisson_niveles": 29.9,
+        "poisson_niveles_clima": 31.9,
+        "bosque_cambio_clima": 28.8
+      },
+      "mae_2024": {
+        "persistencia": 58.3,
+        "media_movil_4": 93.1,
+        "ridge_cambio": 72.2,
+        "ridge_cambio_clima": 72.5,
+        "poisson_niveles": 68.3,
+        "poisson_niveles_clima": 74.4,
+        "bosque_cambio_clima": 70.7
+      }
+    },
+    "2": {
+      "elegido_en_2023": "persistencia",
+      "mae_2023": {
+        "persistencia": 35.9,
+        "media_movil_4": 44.4,
+        "ridge_cambio": 37.1,
+        "ridge_cambio_clima": 45.8,
+        "poisson_niveles": 40.9,
+        "poisson_niveles_clima": 42.5,
+        "bosque_cambio_clima": 34.5
+      },
+      "mae_2024": {
+        "persistencia": 84.2,
+        "media_movil_4": 123.9,
+        "ridge_cambio": 100.5,
+        "ridge_cambio_clima": 94.6,
+        "poisson_niveles": 96.0,
+        "poisson_niveles_clima": 100.5,
+        "bosque_cambio_clima": 100.1
+      }
+    },
+    "3": {
+      "elegido_en_2023": "persistencia",
+      "mae_2023": {
+        "persistencia": 41.7,
+        "media_movil_4": 53.0,
+        "ridge_cambio": 46.5,
+        "ridge_cambio_clima": 59.0,
+        "poisson_niveles": 55.4,
+        "poisson_niveles_clima": 55.0,
+        "bosque_cambio_clima": 45.0
+      },
+      "mae_2024": {
+        "persistencia": 116.7,
+        "media_movil_4": 156.5,
+        "ridge_cambio": 129.9,
+        "ridge_cambio_clima": 124.4,
+        "poisson_niveles": 124.7,
+        "poisson_niveles_clima": 131.1,
+        "bosque_cambio_clima": 135.7
+      }
+    },
+    "4": {
+      "elegido_en_2023": "persistencia",
+      "mae_2023": {
+        "persistencia": 52.6,
+        "media_movil_4": 61.6,
+        "ridge_cambio": 62.3,
+        "ridge_cambio_clima": 73.3,
+        "poisson_niveles": 79.5,
+        "poisson_niveles_clima": 77.3,
+        "bosque_cambio_clima": 55.9
+      },
+      "mae_2024": {
+        "persistencia": 144.9,
+        "media_movil_4": 188.1,
+        "ridge_cambio": 167.6,
+        "ridge_cambio_clima": 173.3,
+        "poisson_niveles": 166.9,
+        "poisson_niveles_clima": 173.0,
+        "bosque_cambio_clima": 177.3
+      }
     }
   }
 }

@@ -1,0 +1,9 @@
+{
+  "url": "https://www.datos.gov.co/resource/gdxc-w37w.json",
+  "parametros": {
+    "$limit": "5000",
+    "$order": "cod_mpio"
+  },
+  "descargado_utc": "2026-12-05T01:05:23+00:00",
+  "filas": 1122
+}

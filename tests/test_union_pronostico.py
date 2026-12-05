@@ -6,7 +6,8 @@ from dengue_ruta.quality import has_errors
 from fakes import write_casos, write_clima
 
 
-def test_union_y_pronostico_de_punta_a_punta(paths):
+def test_union_y_pronostico_de_punta_a_punta(paths, monkeypatch):
+    monkeypatch.setattr(forecast, "HORIZONTES", (1,))
     write_casos(paths)
     write_clima(paths)
     results = pipeline.run(paths, database=False)
@@ -17,14 +18,35 @@ def test_union_y_pronostico_de_punta_a_punta(paths):
     assert (serie["precipitacion_mm"] == 7).all()
 
     summary = forecast.run(paths.gold)
-    assert set(summary["prueba_2024"]) == {"persistencia", "poisson_historia", "poisson_clima"}
+    assert set(summary["prueba_2024"]) == set(forecast.ORDEN)
+    assert summary["modelo_seleccionado"] in forecast.ORDEN
     assert len(pd.read_csv(paths.gold / "pronosticos.csv")) == 52
 
 
-def test_las_variables_no_usan_la_semana_que_se_predice():
-    serie = pd.DataFrame(
-        {"ano": 2022, "semana": range(1, 13), "conteo": range(100, 112),
-         "precipitacion_mm": 1.0, "temperatura_media": 23.0}
+def serie_creciente(semanas):
+    return pd.DataFrame(
+        {
+            "ano": [2022] * 52 + [2023] * (semanas - 52),
+            "semana": [i % 52 + 1 for i in range(semanas)],
+            "conteo": range(100, 100 + semanas),
+            "precipitacion_mm": 1.0,
+            "temperatura_media": 23.0,
+        }
     )
-    fila = forecast.build_features(serie).iloc[0]
-    assert fila["observado"] == fila["persistencia"] + 1
+
+
+def test_las_variables_no_usan_la_semana_que_se_predice():
+    fila = forecast.build_features(serie_creciente(60), horizon=2).iloc[0]
+    assert fila["observado"] == fila["persistencia"] + 2
+
+
+def test_el_futuro_no_cambia_pronosticos_anteriores():
+    original = serie_creciente(60)
+    alterada = original.copy()
+    alterada.loc[56:, "conteo"] = 5000
+    antes, despues = (
+        forecast.walk_forward(forecast.build_features(serie), 2023).head(3)
+        for serie in (original, alterada)
+    )
+    columnas = list(forecast.ORDEN)
+    pd.testing.assert_frame_equal(antes[columnas], despues[columnas])
