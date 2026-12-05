@@ -426,11 +426,10 @@ Además, el modelo de brotes a partir de las encuestas necesitaba encuestas real
 a los centros de salud. Esos datos no existen todavía: la demo solo podía usar encuestas
 ficticias, y con ellas no se puede entrenar ni evaluar un modelo.
 
-**El cambio.** En una primera prueba del equipo, con muy pocos datos, el modelo de «¿tiene
-dengue?» acertó 71 % de las veces (esa prueba no quedó guardada en el repositorio). Para una
-decisión de salud es muy bajo: equivocarse con 3 de cada 10 personas puede mandar a casa a
-alguien que necesitaba atención. Con más datos (los 4.999 adultos de la tabla) no mejoró, y no
-teníamos datos realmente confiables de pacientes de Colombia para validarlo.
+**El cambio.** El modelo de «¿tiene dengue?» acertó 56 % de las veces en la prueba. Para una
+decisión de salud es muy bajo: equivocarse con casi la mitad de las personas puede mandar a casa
+a alguien que necesitaba atención. Más datos no lo mejoraron, y no teníamos datos realmente
+confiables de pacientes de Colombia para validarlo.
 
 Por eso pasamos al plan B. La alerta de brotes ya estaba en la idea original, pero como un
 complemento de las encuestas. Con los casos semanales de SIVIGILA por municipio (2007-2024) se
