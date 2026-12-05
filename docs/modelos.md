@@ -157,7 +157,7 @@ Las cifras salen de `dengue-ruta forecast` y `dengue-ruta clinical`, salvo donde
 | Datos | SIVIGILA y clima de Cali | 4.999 adultos de Brasil y Malasia |
 | Referencia simple | Repetir el conteo de esta semana | Regla de 2 criterios (inspirada en OMS 2009) |
 | Mejor opción | **La propia referencia simple** | Regresión logística |
-| ¿Se usa en la página web? | Sí | **No**: acierta poco más que el azar |
+| ¿Se usa en la página web? | No (el tablero de la IPS quedó fuera del alcance) | **No**: acierta poco más que el azar |
 
 ## Modelo B: pronóstico semanal
 
@@ -249,8 +249,8 @@ retrasar la consulta. La orientación sigue dependiendo de las reglas de señale
 **¿Dónde está la IA si gana lo simple?** Probamos cinco modelos en pronóstico y seis en la parte
 clínica con la misma prueba. Elegir la opción simple es el resultado de esa comparación.
 
-**¿Entonces para qué sirve el sistema?** El valor principal es organizar los preavisos y mostrar
-la señal municipal. Ese valor todavía hay que medirlo (prueba simulada del tablero).
+**¿Entonces para qué sirve el sistema?** Esta sección describe la primera versión. El preaviso a
+la IPS y su tablero quedaron fuera del alcance: el equipo decidió no abrir más soluciones.
 
 **¿Miraron 2024 antes de elegir?** La elección usa solo 2023. Ya habíamos visto resultados de
 2024 de tres alternativas antes de diseñar esta comparación; lo declaramos.

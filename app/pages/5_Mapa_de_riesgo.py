@@ -145,21 +145,24 @@ st.caption(
     "de abajo a la izquierda, ampliadas y fuera de escala."
 )
 
-st.subheader("Folleto «Dengue bajo control»")
+st.subheader("Folleto de GeoVital: Dengue bajo control")
 components.html(  # diseño cuadrado de Canva: ancho completo hasta 720 px de alto
     f"""<div style="width:min(100%,720px);aspect-ratio:1/1;margin:4px auto 12px;
     border-radius:8px;overflow:hidden;box-shadow:0 2px 8px 0 rgba(63,69,81,.16)">
-    <iframe loading="lazy" src="{FOLLETO_EMBED}" title="Folleto Dengue bajo control"
+    <iframe loading="lazy" src="{FOLLETO_EMBED}" title="Folleto de GeoVital Dengue bajo control"
     style="width:100%;height:100%;border:none" allowfullscreen allow="fullscreen"></iframe>
     </div>""",
     height=740,
 )
 st.link_button(
-    "Abrir el folleto interactivo en otra pestaña",
+    "Abrir el folleto de GeoVital en otra pestaña",
     FOLLETO_SITIO,
     icon=":material/open_in_new:",
 )
-st.caption("Folleto diseñado por Valeria Calvache Ramirez y David Santiago Galvez Muñoz, del equipo, en Canva.")
+st.caption(
+    "Folleto diseñado por Valeria Calvache Ramirez y David Santiago Galvez Muñoz, del equipo, "
+    "en Canva."
+)
 
 st.error(
     "**Ve a urgencias** si alguien con fiebre tiene dolor fuerte en el abdomen, vómito que no "

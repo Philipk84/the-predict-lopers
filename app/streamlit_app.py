@@ -40,12 +40,6 @@ if sesion.persona():
             icon=":material/history:",
             url_path="historial",
         ),
-        st.Page(
-            "pages/2_IPS.py",
-            title="Tablero de la IPS",
-            icon=":material/local_hospital:",
-            url_path="ips",
-        ),
         st.Page("acceso.py", title="Mi sesión", icon=":material/person:", url_path="sesion"),
     ]
 else:

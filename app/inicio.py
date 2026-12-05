@@ -36,7 +36,7 @@ with persona, st.container(border=True):
     )
     st.page_link(
         "https://kangaroo-5sbwv4.my.canva.site/",
-        label="Folleto «Dengue bajo control»",
+        label="Folleto de GeoVital: Dengue bajo control",
         icon=":material/menu_book:",
     )
 with salud, st.container(border=True):
@@ -53,9 +53,6 @@ with salud, st.container(border=True):
             "pages/3_Mapa.py",
             label="Aviso por municipio (2023 y 2024)",
             icon=":material/history:",
-        )
-        st.page_link(
-            "pages/2_IPS.py", label="Tablero de la IPS", icon=":material/local_hospital:"
         )
     else:
         st.page_link("acceso.py", label="Ingresar con mi cuenta", icon=":material/lock:")

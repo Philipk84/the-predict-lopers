@@ -7,8 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 import streamlit as st
 
-from dengue_ruta import store, triage
-from dengue_ruta.config import Paths
+from dengue_ruta import triage
 
 OPCIONES = {"Sí": True, "No": False, "No sé": None}
 TITULOS = {
@@ -118,24 +117,8 @@ else:
         f"2.ª ed., 2016, págs. {guia.paginas}."
     )
 
-    st.subheader("Preaviso voluntario a la IPS")
-    if "codigo" in st.session_state:
-        st.info(f"Preaviso enviado. Tu código es **{st.session_state.codigo}**.")
-    else:
-        st.write("Si piensas ir, puedes avisar. No reserva turno y no debe demorar tu salida.")
-        franja = st.selectbox("¿Cuándo planeas llegar?", store.FRANJAS)
-        if st.button("Enviar preaviso"):
-            st.session_state.codigo = store.crear_preaviso(
-                Paths().app_db,
-                franja=franja,
-                prioridad=resultado.grupo,
-                motivos="; ".join(resultado.motivos),
-            )
-            st.rerun()
-
 if datos and st.button("Empezar de nuevo"):
     st.session_state.pop("datos", None)
-    st.session_state.pop("codigo", None)
     st.rerun()
 
 with st.expander("Cómo se decide"):

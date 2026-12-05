@@ -74,6 +74,7 @@ y mostrarlo de forma que una secretaría sepa por dónde empezar?**
   2026: se demuestra con 2023 y 2024.
 - «Brote» es una definición del proyecto, no la clasificación oficial del INS.
 - No usa clima ni población (se probaron y no mejoraron), y supone que los reportes llegan a tiempo.
+- El preaviso a una IPS quedó fuera del alcance: el equipo decidió no abrir más soluciones.
 
 ## Qué hace
 
@@ -82,10 +83,9 @@ La página web tiene un inicio que explica qué es y lleva a cada tipo de usuari
 | Página | Para quién | Qué muestra |
 | --- | --- | --- |
 | **Riesgo en mi zona** | Personas | Mapa por **departamento** con ficha: probabilidad de brote, sus distritos y municipios en la misma semana, y el folleto interactivo "Dengue bajo control" del equipo, hecho en Canva (qué hacer, la casa, síntomas, señales de alarma y dónde consultar; [abrirlo aparte](https://kangaroo-5sbwv4.my.canva.site/)) |
-| **Tengo dengue** | Personas con dengue ya diagnosticado | Árbol de decisión de gravedad (grupos A, B1, B2 y C de la OPS), recomendaciones y preaviso voluntario |
+| **Tengo dengue** | Personas con dengue ya diagnosticado | Árbol de decisión de gravedad (grupos A, B1, B2 y C de la OPS), y recomendaciones |
 | **Por departamento** | Secretarías de salud e IPS | Probabilidad de brote por **departamento** (32) en la semana elegida y, si se pide, lo que pasó después y los aciertos en los dos niveles |
 | **Por municipio** | Secretarías de salud e IPS | Probabilidad por **municipio** en la misma semana, y lo que pasó después |
-| **Tablero de la IPS** | Personal de una IPS de Cali | Preavisos ordenados por grupo y pronóstico semanal de casos de Cali |
 
 Las tres páginas de mapa comparten la semana elegida (de 2023 o 2024; empieza en la última con
 resultado conocido, el aviso del 30 nov 2024) y el interruptor «Mostrar lo que pasó después».
@@ -115,7 +115,7 @@ Todo está en Python y se puede repetir desde cero con un comando.
 
 ## Acceso del personal de salud
 
-Las páginas **Por departamento**, **Por municipio** y **Tablero de la IPS** solo aparecen para
+Las páginas **Por departamento** y **Por municipio** solo aparecen para
 personas con cuenta. El inicio, «Riesgo en mi zona» y «Tengo dengue» son públicos. Cada cuenta la crea quien administra la
 página web, **después de consultar a la persona en el [ReTHUS](https://www.sispro.gov.co/central-prestadores-de-servicios/Pages/ReTHUS-Registro-de-Talento-Humano-en-Salud.aspx)**
 (consulta pública y gratuita del Ministerio de Salud):
@@ -371,7 +371,7 @@ repositorio. Para volver a extraerlo, descargue el boletín de la semana 47 del 
 `python -m dengue_ruta.extract.boletin RUTA_DEL_PDF` (necesita `pdftotext`, incluido en Git
 para Windows).
 
-### Reconstruir los datos clínicos y el pronóstico de Cali (el pronóstico sale en el tablero IPS)
+### Reconstruir los datos clínicos y el pronóstico de Cali (no se muestran en la página web)
 
 El archivo de Brasil (136 MB) no está en el repositorio. Sin él, `dengue-ruta run` omite el paso
 `dengue`; el Modelo A se entrena igual con la tabla ya construida
@@ -388,7 +388,7 @@ dengue-ruta clinical                       # Modelo A: clasificador de dengue (n
 
 ```text
 app/                  Web (Streamlit): inicio, ingreso, riesgo en mi zona, tengo dengue,
-                      por departamento, por municipio y tablero IPS
+                      por departamento y por municipio
 .streamlit/           Tema de la página web (colores y letras)
 src/dengue_ruta/
   extract/            Descargas: casos por municipio, contornos, boletín, clima, cohorte
@@ -396,7 +396,8 @@ src/dengue_ruta/
   models/             brote.py (municipios) · departamento.py (suma de municipios) · actual.py (boletín, contraste) · forecast.py · clinical.py
   vista_mapa.py       Colores, nombres y contornos de las páginas de mapa
   acceso.py, sesion.py Cuentas del personal de salud y su sesión en la página web
-  triage.py, store.py Árbol de gravedad (guía OPS) y preavisos
+  triage.py           Árbol de gravedad (guía OPS)
+  store.py            Preavisos a una IPS (fuera del alcance; ya no se usa en la página web)
 sql/                  Transformaciones de las vistas Paciente e IPS
 data/raw/             Fuentes descargadas + *.fuente.json (procedencia)
 data/gold/            brote/ · departamento/ · actual/ y las tablas, métricas y reportes de lo demás
@@ -457,7 +458,8 @@ De la primera idea queda lo que sí es confiable para las personas: el folleto d
 «Riesgo en mi zona» y la página «Tengo dengue». Esta ya no intenta adivinar si alguien tiene
 dengue con un modelo: para quien ya tiene el diagnóstico, sigue el árbol de gravedad de la guía de
 la OPS (grupos A, B1, B2 y C), que se puede explicar y no necesita pacientes etiquetados
-([detalle](docs/modelos.md)). El tablero de la IPS muestra esos preavisos.
+([detalle](docs/modelos.md)). El preaviso a la IPS y su tablero quedaron fuera del alcance: el
+equipo decidió no abrir más soluciones.
 
 **Lo que aprendimos**
 
