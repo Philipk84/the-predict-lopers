@@ -1,5 +1,8 @@
 # Plan de trabajo para 3 personas
 
+> Plan inicial del viernes. El proyecto cambió después (ver «Aprendizajes» en el README): el
+> tablero de la IPS y los preavisos ya no hacen parte de la página web.
+
 **Cierre: sábado 5 de diciembre, 10:00 a. m.** Presentación de 6 minutos + 4 de preguntas.
 
 Primero **las tres trabajan en datos en paralelo**, cada una con una fuente de punta a punta

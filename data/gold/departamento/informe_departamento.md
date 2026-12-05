@@ -12,6 +12,7 @@ Generado por `python -m dengue_ruta.models.departamento`.
 - Histórico 4hyg-wa9d hasta 2022; wns8-p38i desde 2023. En 2022, que está en los dos, suman los mismos casos (comparación en data/raw/municipios/cruce_2022.json).
 - Semana sin registro = 0 casos.
 - Se descartan códigos sin municipio en DIVIPOLA (desconocido o exterior).
+- 2025 sale de los microdatos del Portal Sivigila: solo dengue (210), sin personas contagiadas en el exterior ni municipios que no aparecían hasta 2024.
 - Canal: media geométrica de la misma ventana en los 5 años anteriores; límite = límite superior del IC 95 %. No se excluyen años epidémicos.
 - Brote: casos de 4 semanas sobre el límite y al menos 5.
 - Solo se evalúan municipios con 20 o más casos en las últimas 52 semanas.

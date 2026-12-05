@@ -32,7 +32,7 @@ Todo se reconstruye con `dengue-ruta alerta` (con `--descargar` vuelve a bajar l
   dos vecinos, así no quedan huecos; Mapiripana se une a Barrancominas, y San Andrés y
   Providencia van ampliadas en un recuadro.
 
-## Vistas Paciente e IPS
+## Vista Paciente y modelos del primer enfoque
 
 ```mermaid
 flowchart LR
@@ -41,29 +41,28 @@ flowchart LR
   H["Cohorte clínica"] --> L["sql/clinica"] --> GL[("casos_clinicos")]
   GC --> U[("series_semanales")]
   GK --> U
-  U --> M["Modelo B"] --> IPS["Vista IPS"]
+  U --> M["Modelo B (no se muestra)"]
   GL --> D["sql/brasil"]
   BR["SINAN Brasil"] --> D --> GD[("casos_dengue")]
   GD --> A["Modelo A (experimental)"]
   O["Guía OPS de dengue"] --> PAC["Vista paciente"]
   PAC -- "árbol en triage.py" --> PAC
-  PAC -- "preaviso voluntario" --> Q[("SQLite: preavisos_demo")]
-  Q --> IPS
 ```
 
 ## Decisiones
 
-- **DuckDB para análisis, SQLite para la app.** DuckDB transforma los datos con SQL; SQLite
-  guarda los preavisos que escribe la web. La app no abre la bodega.
-- **La app lee archivos de `data/gold/`.** No entrena ni descarga nada al arrancar.
+- **DuckDB para análisis, SQLite para la página web.** DuckDB transforma los datos con SQL; SQLite
+  guardaba los preavisos, que quedaron fuera del alcance. La página web no abre la bodega.
+- **La página web lee archivos de `data/gold/`.** No entrena ni descarga nada al arrancar.
 - **ERA5 para el modelo, IDEAM como complemento.** IDEAM es la fuente que sugiere el reto,
   pero sus estaciones automáticas de Cali tienen huecos largos (en 2023 solo 12 de 52 semanas
   tienen lluvia). La cobertura por año queda en `calidad_clima.md`.
-- **Ingreso para equipos de salud.** El historial, el aviso por departamento y el tablero IPS
+- **Ingreso para equipos de salud.** El historial y el aviso por departamento
   piden cuenta (`acceso.py`); «Tengo dengue» y «Riesgo en mi zona» son públicos.
 - **La gravedad sale de reglas, no de un modelo.** El árbol sigue la guía de la OPS para quien ya
   tiene dengue; cada resultado muestra los motivos y las páginas. El Modelo A no interviene.
-- **El modelo se elige con 2023 y se evalúa con 2024.** Resultados: [modelos.md](modelos.md).
+- **El pronóstico de Cali (no se muestra) se elige con 2023 y se evalúa con 2024.** La alerta de
+  brotes se elige con 2022 (arriba). Resultados: [modelos.md](modelos.md).
 
 ## Límites conocidos
 

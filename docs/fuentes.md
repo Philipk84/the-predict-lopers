@@ -21,7 +21,8 @@ Las copias del repositorio se descargaron el 4 de diciembre de 2026.
 - Comando: `python -m dengue_ruta.extract.microdatos Datos_2025_210.xlsx`
 - En el repo solo quedan los conteos por semana y municipio
   (`data/raw/municipios/dengue_municipios_2025.csv`); el archivo con un registro por persona no
-- 120.283 casos de personas contagiadas en Colombia. No incluye dengue grave (220)
+- 120.564 registros; se omiten 281 de personas contagiadas en el exterior: 120.283 casos.
+  No incluye dengue grave (220)
 - No se pudo cruzar con datos.gov.co en un año común. Hasta la semana 47 el archivo suma unos
   109.600 casos de dengue y el boletín 47 de 2026 informa 116.392 (210 y 220) para 2025
 

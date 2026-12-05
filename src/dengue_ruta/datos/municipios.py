@@ -29,6 +29,8 @@ DECISIONES = [
     "suman los mismos casos (comparación en data/raw/municipios/cruce_2022.json).",
     "Semana sin registro = 0 casos.",
     "Se descartan códigos sin municipio en DIVIPOLA (desconocido o exterior).",
+    "2025 sale de los microdatos del Portal Sivigila: solo dengue (210), sin personas "
+    "contagiadas en el exterior ni municipios que no aparecían hasta 2024.",
     f"Canal: media geométrica de la misma ventana en los {ANOS_CANAL} años anteriores; "
     "límite = límite superior del IC 95 %. No se excluyen años epidémicos.",
     f"Brote: casos de {HORIZONTE} semanas sobre el límite y al menos {MIN_BROTE}.",
@@ -236,4 +238,7 @@ def load(raw: Path, hasta: int = ULTIMO_ANO) -> tuple[Series, dict]:
     divipola = pd.read_csv(folder / "divipola.csv", dtype=str)
     counts = counts[counts["ano"] <= hasta]
     conocidos = counts.loc[counts["ano"] <= ULTIMO_ANO, "cod_mun_o"]
-    return build_series(counts[counts["cod_mun_o"].isin(conocidos)], divipola, hasta)
+    conocido = counts["cod_mun_o"].isin(conocidos)
+    series, calidad = build_series(counts[conocido], divipola, hasta)
+    calidad["casos_municipios_nuevos"] = int(counts.loc[~conocido, "conteo"].sum())
+    return series, calidad

@@ -50,7 +50,7 @@ Todas las rutas son de `data/gold/`. Semanas del calendario INS, de domingo a s�
 `ano`, `semana` (la pronosticada), `observado`, una columna por alternativa, `estimado` (modelo
 seleccionado), `umbral`, `aviso`.
 
-## SQLite `preavisos_demo`
+## SQLite `preavisos_demo` (fuera del alcance; ya no se usa en la página web)
 
 `codigo` aleatorio, `ips`, `hora_aviso` (hora de Colombia), `franja`, `prioridad`, `motivos`,
 `estado` (`enviado`, `recibido`, `llegó`, `no llegó`). Sin nombres, documentos ni direcciones.

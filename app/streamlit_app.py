@@ -1,4 +1,4 @@
-"""DengueRuta. Ejecutar: streamlit run app/streamlit_app.py"""
+"""GeoVital. Ejecutar: streamlit run app/streamlit_app.py"""
 
 import sys
 from pathlib import Path
@@ -9,7 +9,10 @@ import streamlit as st
 
 from dengue_ruta import sesion
 
-st.set_page_config(page_title="DengueRuta", layout="wide")
+LOGO = Path(__file__).resolve().parents[1] / "assets" / "logo_geovital.png"
+
+st.set_page_config(page_title="GeoVital", page_icon=str(LOGO), layout="wide")
+st.logo(str(LOGO), size="large")
 
 inicio = st.Page("inicio.py", title="Inicio", icon=":material/home:", default=True)
 personas = st.Page(
@@ -36,12 +39,6 @@ if sesion.persona():
             title="Por municipio",
             icon=":material/history:",
             url_path="historial",
-        ),
-        st.Page(
-            "pages/2_IPS.py",
-            title="Tablero de la IPS",
-            icon=":material/local_hospital:",
-            url_path="ips",
         ),
         st.Page("acceso.py", title="Mi sesión", icon=":material/person:", url_path="sesion"),
     ]

@@ -62,8 +62,11 @@ def filas_xlsx(ruta: Path) -> Iterator[list[str]]:
             yield fila
 
 
-def contar(filas: Iterator[list[str]]) -> Counter:
-    """Casos por (año, semana, evento, municipio de ocurrencia). Omite los del exterior."""
+def contar(filas: Iterator[list[str]], omitidos: Counter | None = None) -> Counter:
+    """Casos por (año, semana, evento, municipio de ocurrencia). Omite los del exterior.
+
+    Si se pasa ``omitidos``, suma en ``omitidos["exterior"]`` los registros que deja por fuera.
+    """
     encabezado = next(filas)
     faltan = [c for c in NECESARIAS if c not in encabezado]
     if faltan:
@@ -73,6 +76,8 @@ def contar(filas: Iterator[list[str]]) -> Counter:
     for fila in filas:
         ano, semana, evento, pais, departamento, municipio = (fila[i] for i in posiciones)
         if int(pais) != int(COLOMBIA):
+            if omitidos is not None:
+                omitidos["exterior"] += 1
             continue
         codigo = int(departamento) * 1000 + int(municipio)
         conteos[int(ano), int(semana), int(evento), codigo] += 1
@@ -82,8 +87,9 @@ def contar(filas: Iterator[list[str]]) -> Counter:
 def extract(archivos: list[Path], carpeta: Path) -> list[Path]:
     """Un CSV por año con los conteos de todos los archivos dados."""
     conteos: Counter = Counter()
+    omitidos: Counter = Counter()
     for archivo in archivos:
-        conteos += contar(filas_xlsx(archivo))
+        conteos += contar(filas_xlsx(archivo), omitidos)
     salidas = []
     for ano in sorted({clave[0] for clave in conteos}):
         filas = [
@@ -96,6 +102,7 @@ def extract(archivos: list[Path], carpeta: Path) -> list[Path]:
             "archivos": [a.name for a in archivos],
             "eventos": sorted({f["cod_eve"] for f in filas}),
             "casos": sum(f["conteo"] for f in filas),
+            "omitidos_exterior": omitidos["exterior"],  # de todos los archivos dados
         }
         record_source(ruta, URL, parametros, write_csv(ruta, COLUMNS, filas))
         salidas.append(ruta)

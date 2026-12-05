@@ -7,7 +7,8 @@
     "duplicados": 0,
     "municipios": 1078,
     "semanas": 992,
-    "casos_salida": 1742731
+    "casos_salida": 1742731,
+    "casos_municipios_nuevos": 2
   },
   "filas": {
     "entrenamiento": 197352,

@@ -7,7 +7,8 @@
     "eventos": [
       210
     ],
-    "casos": 120283
+    "casos": 120283,
+    "omitidos_exterior": 281
   },
   "descargado_utc": "2026-12-05T13:10:35+00:00",
   "filas": 19061
