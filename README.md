@@ -12,14 +12,16 @@ La app tiene un inicio que explica qué es y lleva a cada tipo de usuario:
 
 | Página | Para quién | Qué muestra |
 | --- | --- | --- |
-| **Riesgo en mi zona** | Personas | Mapa por **departamento y distrito** con ficha: probabilidad de las próximas 4 semanas, sus municipios en el último aviso municipal y qué hacer en casa |
+| **Riesgo en mi zona** | Personas | Mapa por **departamento** (con sus distritos, como Cali o Santa Marta) y ficha: predicción de diciembre de 2024 (última fecha con datos municipales) y lo que pasó después, sus municipios en esa misma fecha y qué hacer en casa |
+| **Tengo dengue** | Personas con dengue ya diagnosticado | Árbol de decisión de gravedad (grupos A, B1, B2 y C de la OPS), recomendaciones y preaviso voluntario |
 | **Próximas 4 semanas** | Secretarías de salud e IPS | Probabilidad de brote por **departamento y distrito** (37) para las 4 semanas siguientes al último boletín del INS usado (22 nov a 19 dic de 2026) |
 | **Historial por municipio** | Secretarías de salud e IPS | Probabilidad por **municipio** en 2023 y 2024, y lo que pasó después |
+| **Tablero de la IPS** | Personal de una IPS de Cali | Preavisos ordenados por grupo y pronóstico semanal de casos de Cali |
 
 ## Acceso del personal de salud
 
-Las páginas **Próximas 4 semanas** e **Historial por municipio** solo aparecen para personas con
-cuenta. «Riesgo en mi zona» y el inicio son públicos. Cada cuenta la crea quien administra la
+Las páginas **Próximas 4 semanas**, **Historial por municipio** y **Tablero de la IPS** solo
+aparecen para personas con cuenta. El inicio, «Riesgo en mi zona» y «Tengo dengue» son públicos. Cada cuenta la crea quien administra la
 app, **después de consultar a la persona en el [ReTHUS](https://www.sispro.gov.co/central-prestadores-de-servicios/Pages/ReTHUS-Registro-de-Talento-Humano-en-Salud.aspx)**
 (consulta pública y gratuita del Ministerio de Salud):
 
@@ -55,6 +57,10 @@ tuvieron brote en las 4 semanas siguientes:
 
 **Por departamento** (página Hoy) la ventaja es muy pequeña: se cumple el 94 % de los avisos,
 frente a 92 % de la regla simple, y detecta 91 % de los brotes frente a 92 %.
+
+**Con 2026** (74 predicciones que el modelo no vio, boletines 39 y 43): se cumplieron 21 de 25
+avisos y se detectaron 21 de 26 brotes. La regla simple logró 22 de 26 y 22 de 26: **en 2026 el
+modelo no la superó**. Las cifras del INS aún cambian y mueven el resultado.
 
 Comparación completa y dónde falla cada alternativa: [docs/modelos.md](docs/modelos.md).
 
@@ -130,6 +136,7 @@ python -m dengue_ruta.models.brote                  # municipios: entrena y comp
 python -m dengue_ruta.extract.limites               # contornos municipales
 python -m dengue_ruta.datos.mapa                    # cruza contornos con códigos DIVIPOLA
 python -m dengue_ruta.models.actual                 # departamentos: aviso actual
+python -m dengue_ruta.models.validacion_2026        # departamentos: comparación con 2026
 ```
 
 El último paso usa `data/raw/boletin/boletin_2026_se47_tabla13.csv`, que ya está en el
@@ -137,7 +144,7 @@ repositorio. Para volver a extraerlo, descargue el boletín de la semana 47 del 
 `python -m dengue_ruta.extract.boletin RUTA_DEL_PDF` (necesita `pdftotext`, incluido en Git
 para Windows).
 
-### Reconstruir los datos clínicos y el pronóstico de Cali (no se usan en la app)
+### Reconstruir los datos clínicos y el pronóstico de Cali (el pronóstico sale en el tablero IPS)
 
 El archivo de Brasil (136 MB) no está en el repositorio. Sin él, `dengue-ruta run` omite el paso
 `dengue`; el Modelo A se entrena igual con la tabla ya construida
@@ -153,7 +160,8 @@ dengue-ruta clinical                       # Modelo A: clasificador de dengue (n
 ## Estructura
 
 ```text
-app/                  Web (Streamlit): inicio, ingreso, riesgo en mi zona, próximas 4 semanas, historial
+app/                  Web (Streamlit): inicio, ingreso, riesgo en mi zona, tengo dengue,
+                      próximas 4 semanas, historial y tablero IPS
 .streamlit/           Tema de la app (colores y letras)
 src/dengue_ruta/
   extract/            Descargas: casos por municipio, contornos, boletín, clima, cohorte
@@ -161,7 +169,7 @@ src/dengue_ruta/
   models/             brote.py (municipios) · actual.py (departamentos) · forecast.py · clinical.py
   vista_mapa.py       Colores, nombres y contornos de las páginas de mapa
   acceso.py, sesion.py Cuentas del personal de salud y su sesión en la app
-  triage.py, store.py Reglas de orientación y preavisos
+  triage.py, store.py Árbol de gravedad (guía OPS) y preavisos
 sql/                  Transformaciones de las vistas Paciente e IPS
 data/raw/             Fuentes descargadas + *.fuente.json (procedencia)
 data/gold/            brote/ · actual/ y las tablas, métricas y reportes de lo demás
@@ -187,7 +195,9 @@ Enlaces, citas y condiciones de uso: [docs/fuentes.md](docs/fuentes.md).
 - No hay datos de casos de 2025, y las cifras de 2026 son preliminares.
 - La página Hoy es por departamento: no dice qué municipios dentro de él están en riesgo.
 - Los municipios con menos de 20 casos en el último año no se evalúan (gris en el mapa).
-- Las acciones sugeridas las redactó el equipo; no son un protocolo oficial.
+- Las acciones sugeridas del mapa las redactó el equipo; no son un protocolo oficial.
+- El árbol de gravedad sigue la guía de la OPS, con algunas decisiones del equipo, y no lo ha
+  revisado personal de salud.
 - Todavía no se ha comprobado lo que ocurra después del 21 de noviembre de 2026.
 
 ## Documentos

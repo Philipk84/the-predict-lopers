@@ -83,3 +83,17 @@ Contorno simplificado de cada municipio con `cod`, `nombre` y `departamento`.
 | `en_brote_hoy` | 1 si las semanas 43-46 superan su límite |
 | `probabilidad` | De brote en las semanas 47-50 (0 a 1) |
 | `situacion_ins` | `Por encima`, `Alerta` o `Dentro` en la semana 46 (boletín, tabla 14). Solo para comparar |
+
+## `actual/probabilidades_departamento.csv` (página Riesgo en mi zona)
+
+Una fila por departamento y semana de 2023-2024. Los casos de los distritos (Barranquilla,
+Cartagena, Santa Marta, Cali y Buenaventura) se suman a su departamento. El modelo se entrena
+con 2013-2022.
+
+| Columna | Descripción |
+| --- | --- |
+| `entidad`, `ano`, `semana` | Departamento y semana del aviso |
+| `casos_recientes` | Casos de las 4 semanas hasta la del aviso |
+| `limite` | Lo máximo esperado para las 4 semanas siguientes |
+| `casos_proximas_4`, `brote` | Lo que pasó después: casos y si superó el límite |
+| `probabilidad` | La que dio el modelo (0 a 1) |

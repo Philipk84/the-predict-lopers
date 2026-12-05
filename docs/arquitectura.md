@@ -34,7 +34,8 @@ flowchart LR
   GL --> D["sql/brasil"]
   BR["SINAN Brasil"] --> D --> GD[("casos_dengue")]
   GD --> A["Modelo A (experimental)"]
-  PAC["Vista paciente"] -- "triage.py" --> PAC
+  O["Guía OPS de dengue"] --> PAC["Vista paciente"]
+  PAC -- "árbol en triage.py" --> PAC
   PAC -- "preaviso voluntario" --> Q[("SQLite: preavisos_demo")]
   Q --> IPS
 ```
@@ -47,17 +48,21 @@ flowchart LR
 - **ERA5 para el modelo, IDEAM como complemento.** IDEAM es la fuente que sugiere el reto,
   pero sus estaciones automáticas de Cali tienen huecos largos (en 2023 solo 12 de 52 semanas
   tienen lluvia). La cobertura por año queda en `calidad_clima.md`.
-- **Las reglas de seguridad mandan.** El Modelo A nunca cambia la ruta de atención.
+- **Ingreso para equipos de salud.** El historial, el aviso por departamento y el tablero IPS
+  piden cuenta (`acceso.py`); «Tengo dengue» y «Riesgo en mi zona» son públicos.
+- **La gravedad sale de reglas, no de un modelo.** El árbol sigue la guía de la OPS para quien ya
+  tiene dengue; cada resultado muestra los motivos y las páginas. El Modelo A no interviene.
 - **El modelo se elige con 2023 y se evalúa con 2024.** Resultados: [modelos.md](modelos.md).
 
 ## Límites conocidos
 
-- Las reglas de `triage.py` no han sido revisadas por personal de salud.
+- El árbol de `triage.py` no lo ha revisado personal de salud, y las pruebas solo comprueban que
+  sigue las reglas, no que mejore resultados en pacientes.
 - La temperatura IDEAM promedia las estaciones disponibles cada día, que cambian en el tiempo y
   dan valores muy distintos (media mensual cercana a 16 °C a inicios de 2022 y a 28 °C en 2023),
   quizá por la altura de cada estación (sin verificar). La estación `0026055100` promedia 16.9 °C
   y la `0026055120`, 27.4 °C. La `2629700151` registra 0 mm de lluvia en sus 72 días.
   No usarla como serie continua sin elegir estaciones.
-- La vista IPS no tiene autenticación.
+- El ingreso es una demo local: para publicarla hace falta HTTPS y un proveedor de identidad.
 - En un despliegue gratuito, SQLite se borra cuando el servidor se reinicia.
 - La evaluación es retrospectiva: SIVIGILA puede tener ajustes posteriores.

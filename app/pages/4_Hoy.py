@@ -131,6 +131,11 @@ st.dataframe(
 with st.expander("Cómo se calcula, qué tan bien funciona y dónde falla"):
     prueba = {fila["modelo"]: fila for fila in metricas["prueba_2023_2024"]}
     modelo, regla = prueba[metricas["elegido"]], prueba["cerca_del_limite"]
+    validacion = json.loads(
+        (carpeta / "metricas_validacion_2026.json").read_text(encoding="utf-8")
+    )
+    en_2026 = {f["alternativa"]: f for f in validacion["total"] if f["casos"] == "todos"}
+    m26, s26 = en_2026[validacion["modelo"]], en_2026["cerca_del_limite"]
     st.markdown(
         f"- **Brote:** casos de 4 semanas por encima de lo esperado según 2020-2024, sin el año "
         f"más alto (no hay datos de 2025).\n"
@@ -141,6 +146,11 @@ with st.expander("Cómo se calcula, qué tan bien funciona y dónde falla"):
         f"- **La ventaja es pequeña** en esos años: hubo brote en el "
         f"{metricas['frecuencia_brote_prueba']:.0%} de los casos, y la regla simple ya acierta "
         f"mucho.\n"
+        f"- **Con 2026** ({validacion['predicciones']} predicciones, boletines 39 y 43): se "
+        f"cumplieron {m26['cumplidos']} de {m26['avisos']} avisos y se detectaron "
+        f"{m26['cumplidos']} de {m26['brotes']} brotes. La regla simple: {s26['cumplidos']} de "
+        f"{s26['avisos']} y {s26['cumplidos']} de {s26['brotes']}. **En 2026 el modelo no la "
+        f"superó.** Las cifras del INS aún cambian.\n"
         f"- **Frente al INS:** la situación actual coincide en {metricas['coincide_con_ins']} de "
         f"{metricas['territorios']} territorios. «Según el INS hoy» describe la semana 46; no "
         "es un pronóstico.\n"

@@ -52,10 +52,47 @@ los casos de los dos últimos periodos de 4 semanas.
   se repitió toda la prueba. Siguen distintos Antioquia, Norte de Santander, Valle del Cauca,
   Tolima y Putumayo.
 
+### Por departamento completo (página Riesgo en mi zona)
+
+El mapa público muestra departamentos reales, con sus distritos adentro. Los modelos se
+entrenan igual (con los 37 territorios) y se prueban sumando los casos así, en 2023-2024:
+
+| Alternativa | Precisión promedio | Avisos cumplidos | Brotes detectados |
+| --- | ---: | ---: | ---: |
+| Cerca del límite | 0,971 | 93 % | 93 % |
+| **Bosque aleatorio** | **0,983** | **94 %** | **92 %** |
+
+El aviso actual y la validación con 2026 siguen por departamento y distrito, como el boletín.
+
+### Validación con 2026
+
+Se rehízo el aviso con los boletines 39 y 43 y se comparó con los casos que el boletín 47
+informa para esas semanas: 74 predicciones, 26 con brote. El modelo se entrenó con 2013-2024.
+Tabla completa y errores: [informe_validacion_2026.md](../data/gold/actual/informe_validacion_2026.md).
+
+| Alternativa | Avisos cumplidos | Brotes detectados | F1 | Exactitud |
+| --- | ---: | ---: | ---: | ---: |
+| Sigue en brote | 19 de 24 (79 %) | 19 de 26 (73 %) | 0,76 | 84 % |
+| **Cerca del límite** | **22 de 26 (85 %)** | **22 de 26 (85 %)** | **0,85** | **89 %** |
+| Bosque aleatorio (el que usamos) | 21 de 25 (84 %) | 21 de 26 (81 %) | 0,82 | 88 % |
+
+- **En 2026 el modelo no superó a la regla simple «cerca del límite».** La diferencia es de un
+  caso, demasiado poco para decir cuál es mejor.
+- **Brotes nuevos** (7 en total): el modelo detectó 3 y la regla simple 4; «sigue en brote», ninguno.
+- **Bajó frente a 2023-2024** (94 % y 91 %).
+- **Las correcciones del INS pesan mucho.** Las semanas 39-42 pasaron de 13.013 a 10.552 casos
+  entre el boletín 43 y el 47. Con la primera cifra, los 11 avisos del boletín 39 se cumplieron;
+  con la corregida, 7. Las semanas 43-46 todavía pueden cambiar.
+- La regla de descartar el año más alto se eligió mirando la semana 46, dentro de estas fechas.
+- No se cambió el modelo después de ver estos resultados.
+
 ## Preguntas probables sobre la alerta
 
 **¿Predice el presente?** Por departamento sí, hasta el 19 de diciembre de 2026. Por municipio
 no: los datos abiertos llegan a 2024.
+
+**¿Funciona en 2026?** Se cumplieron 21 de 25 avisos, pero una regla simple hizo lo mismo o un
+poco más. La ventaja clara del modelo está en la prueba municipal 2023-2024.
 
 **¿Por qué no usan clima?** Todavía no está incluido. En el pronóstico de Cali no ayudó, y no
 lo hemos probado en esta alerta.
@@ -65,6 +102,30 @@ lo hemos probado en esta alerta.
 **¿Evita casos?** No lo hemos medido. Medimos cuántos brotes se anticipan.
 
 # Vistas Paciente e IPS
+
+## Gravedad del dengue: árbol de decisión
+
+Para quien ya tiene dengue. No es un modelo entrenado: son las categorías de la guía de la OPS
+(2016), preguntadas en orden. Se detiene en la primera que se cumpla.
+
+| Orden | Pregunta | Resultado si aplica | Páginas |
+| --- | --- | --- | --- |
+| 1 | Signos de gravedad | C: urgencias ya | 15, 52 |
+| 2 | Signos de alarma | B2: hospital hoy | 38, 51, 112 |
+| 3 | Afección asociada, edad o riesgo social | B1: consulta hoy | 37, 50 |
+| 4 | Tolera líquidos y ha orinado | Si no: B1. Si sí: A, casa con control | 35, 49 |
+
+**Por qué reglas y no aprendizaje automático:** la guía ya define los criterios, no tenemos
+pacientes etiquetados por grupo y cada resultado se puede explicar.
+
+**Decisiones del equipo más allá de la guía** (para revisar con un clínico): desmayo, confusión
+o convulsiones cuentan como C; las petequias, como signo de alarma; no tolerar líquidos o no
+orinar lleva a consulta; menores de 18 y personas de 65 o más no quedan en A; un «No sé» impide
+quedar en A; para el paracetamol se muestra la pauta de 500 mg cada 6 horas (la guía trae
+también 500 a 750 mg cada 4 a 6 horas) y el control cada 48 horas (en otra parte dice diario).
+
+**Lo que no puede evaluar:** líquido acumulado, hígado grande y hematocrito necesitan examen;
+solo se preguntan si un médico ya lo dijo.
 
 Las cifras salen de `dengue-ruta forecast` y `dengue-ruta clinical`, salvo donde se indica. Tablas completas:
 [informe_pronostico.md](../data/gold/informe_pronostico.md) e

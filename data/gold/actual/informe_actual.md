@@ -29,6 +29,16 @@ Generado por `python -m dengue_ruta.models.actual`.
 | bosque | 0.981 | 0.97 | 0.943 | 0.909 | 0.698 |
 | boosting | 0.981 | 0.97 | 0.934 | 0.907 | 0.71 |
 
+## La misma prueba por departamento completo (página Riesgo en mi zona)
+
+| modelo | precision_promedio | auc | aciertos_de_los_avisos | brotes_detectados | nuevos_precision_promedio |
+| --- | --- | --- | --- | --- | --- |
+| sigue_en_brote | 0.956 | 0.938 | 0.904 | 0.899 | 0.371 |
+| cerca_del_limite | 0.971 | 0.963 | 0.925 | 0.928 | 0.635 |
+| logistica | 0.975 | 0.965 | 0.936 | 0.922 | 0.61 |
+| bosque | 0.983 | 0.973 | 0.944 | 0.916 | 0.675 |
+| boosting | 0.982 | 0.971 | 0.934 | 0.912 | 0.669 |
+
 ## Prueba si falta por reportar el 20 % de las últimas 4 semanas
 
 | modelo | precision_promedio | auc | aciertos_de_los_avisos | brotes_detectados | nuevos_precision_promedio |

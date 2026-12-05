@@ -132,6 +132,48 @@
       "nuevos_precision_promedio": 0.798
     }
   ],
+  "prueba_departamentos_completos": [
+    {
+      "modelo": "sigue_en_brote",
+      "precision_promedio": 0.956,
+      "auc": 0.938,
+      "aciertos_de_los_avisos": 0.904,
+      "brotes_detectados": 0.899,
+      "nuevos_precision_promedio": 0.371
+    },
+    {
+      "modelo": "cerca_del_limite",
+      "precision_promedio": 0.971,
+      "auc": 0.963,
+      "aciertos_de_los_avisos": 0.925,
+      "brotes_detectados": 0.928,
+      "nuevos_precision_promedio": 0.635
+    },
+    {
+      "modelo": "logistica",
+      "precision_promedio": 0.975,
+      "auc": 0.965,
+      "aciertos_de_los_avisos": 0.936,
+      "brotes_detectados": 0.922,
+      "nuevos_precision_promedio": 0.61
+    },
+    {
+      "modelo": "bosque",
+      "precision_promedio": 0.983,
+      "auc": 0.973,
+      "aciertos_de_los_avisos": 0.944,
+      "brotes_detectados": 0.916,
+      "nuevos_precision_promedio": 0.675
+    },
+    {
+      "modelo": "boosting",
+      "precision_promedio": 0.982,
+      "auc": 0.971,
+      "aciertos_de_los_avisos": 0.934,
+      "brotes_detectados": 0.912,
+      "nuevos_precision_promedio": 0.669
+    }
+  ],
   "calibracion": [
     {
       "probabilidad_dada": "0-10 %",

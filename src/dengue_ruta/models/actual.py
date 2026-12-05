@@ -72,8 +72,13 @@ def territory(code: str) -> str | None:
     return DISTRITOS.get(code) or DEPARTAMENTOS.get(code[:2])
 
 
-def aggregate(series: datos.Series) -> tuple[list[str], np.ndarray]:
-    names = series.municipios["cod"].map(territory)
+def departamento(code: str) -> str | None:
+    """Departamento real de un municipio: los distritos hacen parte del suyo."""
+    return DEPARTAMENTOS.get(code[:2])
+
+
+def aggregate(series: datos.Series, group=territory) -> tuple[list[str], np.ndarray]:
+    names = series.municipios["cod"].map(group)
     table = pd.DataFrame(series.casos).groupby(names.to_numpy()).sum()
     return list(table.index), table.to_numpy()
 
@@ -140,6 +145,10 @@ def history(names: list[str], cases: np.ndarray, report: float = 1.0) -> pd.Data
         block.insert(0, "entidad", names)
         block["t"] = t
         block["ano"] = keys[t][0]
+        block["semana"] = keys[t][1]
+        block["casos_recientes"] = recent.astype(int)
+        block["limite"] = limit_next.round(0).astype(int)
+        block["casos_proximas_4"] = future.astype(int)
         block["ano_fin"] = keys[t + 4][0]
         block["brote"] = ((future > limit_next) & (future >= datos.MIN_BROTE)).astype(int)
         rows.append(block)
@@ -223,6 +232,11 @@ def run(paths: Paths, year: int = 2026, cut_week: int = 46) -> dict:
     late = split(history(names, cases, report=0.8), 2023, 2024)
     delayed = {name: evaluate(late, name, s) for name, s in scores(train, late).items()}
 
+    # la página pública muestra departamentos completos (con sus distritos): los modelos
+    # entrenados igual se prueban sumando los casos así
+    whole = split(history(*aggregate(series, departamento)), 2023, 2024)
+    by_department = scores(train, whole)
+
     every = split(table, 2013, 2024)
     now = current_rows(names, cases, pd.read_csv(
         paths.raw / "boletin" / "boletin_2026_se47_tabla13.csv"), year, cut_week)  # fmt: skip
@@ -249,11 +263,18 @@ def run(paths: Paths, year: int = 2026, cut_week: int = 46) -> dict:
         "desarrollo_2022": rounded(development),
         "prueba_2023_2024": rounded(results),
         "prueba_con_retraso": rounded(delayed),
+        "prueba_departamentos_completos": rounded(
+            {name: evaluate(whole, name, s) for name, s in by_department.items()}
+        ),
         "calibracion": calibration(test["brote"].to_numpy(), tested[chosen]),
         "brier": round(float(brier_score_loss(test["brote"], tested[chosen])), 4),
     }
     out = paths.gold / "actual"
     out.mkdir(parents=True, exist_ok=True)
+    # lo que habría dicho cada semana de la prueba, para compararlo con lo que pasó
+    past = whole[["entidad", "ano", "semana", "casos_recientes", "limite", "casos_proximas_4",
+                  "brote"]].assign(probabilidad=by_department[chosen].round(3))  # fmt: skip
+    past.to_csv(out / "probabilidades_departamento.csv", index=False)
     (out / "metricas_actual.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
@@ -290,6 +311,10 @@ def write_report(path: Path, summary: dict) -> None:
         "## Prueba (2023-2024)",
         "",
         *markdown(summary["prueba_2023_2024"]),
+        "",
+        "## La misma prueba por departamento completo (página Riesgo en mi zona)",
+        "",
+        *markdown(summary["prueba_departamentos_completos"]),
         "",
         "## Prueba si falta por reportar el 20 % de las últimas 4 semanas",
         "",

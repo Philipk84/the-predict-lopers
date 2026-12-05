@@ -1,0 +1,307 @@
+{
+  "revision_de_cifras": {
+    "semanas_39_42_primera_publicacion": 13013,
+    "semanas_39_42_boletin_47": 10552,
+    "boletin_39_con_la_primera_cifra": [
+      {
+        "alternativa": "bosque",
+        "casos": "todos",
+        "avisos": 11,
+        "cumplidos": 11,
+        "brotes": 14,
+        "escapados": 3,
+        "precision": 1.0,
+        "sensibilidad": 0.786,
+        "f1": 0.88,
+        "exactitud": 0.919
+      },
+      {
+        "alternativa": "sigue_en_brote",
+        "casos": "todos",
+        "avisos": 10,
+        "cumplidos": 9,
+        "brotes": 14,
+        "escapados": 5,
+        "precision": 0.9,
+        "sensibilidad": 0.643,
+        "f1": 0.75,
+        "exactitud": 0.838
+      },
+      {
+        "alternativa": "cerca_del_limite",
+        "casos": "todos",
+        "avisos": 12,
+        "cumplidos": 12,
+        "brotes": 14,
+        "escapados": 2,
+        "precision": 1.0,
+        "sensibilidad": 0.857,
+        "f1": 0.923,
+        "exactitud": 0.946
+      },
+      {
+        "alternativa": "bosque",
+        "casos": "no estaban en brote",
+        "avisos": 2,
+        "cumplidos": 2,
+        "brotes": 5,
+        "escapados": 3,
+        "precision": 1.0,
+        "sensibilidad": 0.4,
+        "f1": 0.571,
+        "exactitud": 0.889
+      },
+      {
+        "alternativa": "sigue_en_brote",
+        "casos": "no estaban en brote",
+        "avisos": 0,
+        "cumplidos": 0,
+        "brotes": 5,
+        "escapados": 5,
+        "precision": 0.0,
+        "sensibilidad": 0.0,
+        "f1": 0.0,
+        "exactitud": 0.815
+      },
+      {
+        "alternativa": "cerca_del_limite",
+        "casos": "no estaban en brote",
+        "avisos": 3,
+        "cumplidos": 3,
+        "brotes": 5,
+        "escapados": 2,
+        "precision": 1.0,
+        "sensibilidad": 0.6,
+        "f1": 0.75,
+        "exactitud": 0.926
+      }
+    ]
+  },
+  "modelo": "bosque",
+  "predicciones": 74,
+  "frecuencia_brote": 0.351,
+  "total": [
+    {
+      "alternativa": "bosque",
+      "casos": "todos",
+      "avisos": 25,
+      "cumplidos": 21,
+      "brotes": 26,
+      "escapados": 5,
+      "precision": 0.84,
+      "sensibilidad": 0.808,
+      "f1": 0.824,
+      "exactitud": 0.878
+    },
+    {
+      "alternativa": "sigue_en_brote",
+      "casos": "todos",
+      "avisos": 24,
+      "cumplidos": 19,
+      "brotes": 26,
+      "escapados": 7,
+      "precision": 0.792,
+      "sensibilidad": 0.731,
+      "f1": 0.76,
+      "exactitud": 0.838
+    },
+    {
+      "alternativa": "cerca_del_limite",
+      "casos": "todos",
+      "avisos": 26,
+      "cumplidos": 22,
+      "brotes": 26,
+      "escapados": 4,
+      "precision": 0.846,
+      "sensibilidad": 0.846,
+      "f1": 0.846,
+      "exactitud": 0.892
+    },
+    {
+      "alternativa": "bosque",
+      "casos": "no estaban en brote",
+      "avisos": 4,
+      "cumplidos": 3,
+      "brotes": 7,
+      "escapados": 4,
+      "precision": 0.75,
+      "sensibilidad": 0.429,
+      "f1": 0.545,
+      "exactitud": 0.9
+    },
+    {
+      "alternativa": "sigue_en_brote",
+      "casos": "no estaban en brote",
+      "avisos": 0,
+      "cumplidos": 0,
+      "brotes": 7,
+      "escapados": 7,
+      "precision": 0.0,
+      "sensibilidad": 0.0,
+      "f1": 0.0,
+      "exactitud": 0.86
+    },
+    {
+      "alternativa": "cerca_del_limite",
+      "casos": "no estaban en brote",
+      "avisos": 5,
+      "cumplidos": 4,
+      "brotes": 7,
+      "escapados": 3,
+      "precision": 0.8,
+      "sensibilidad": 0.571,
+      "f1": 0.667,
+      "exactitud": 0.92
+    }
+  ],
+  "por_boletin": {
+    "39": [
+      {
+        "alternativa": "bosque",
+        "casos": "todos",
+        "avisos": 11,
+        "cumplidos": 7,
+        "brotes": 8,
+        "escapados": 1,
+        "precision": 0.636,
+        "sensibilidad": 0.875,
+        "f1": 0.737,
+        "exactitud": 0.865
+      },
+      {
+        "alternativa": "sigue_en_brote",
+        "casos": "todos",
+        "avisos": 10,
+        "cumplidos": 6,
+        "brotes": 8,
+        "escapados": 2,
+        "precision": 0.6,
+        "sensibilidad": 0.75,
+        "f1": 0.667,
+        "exactitud": 0.838
+      },
+      {
+        "alternativa": "cerca_del_limite",
+        "casos": "todos",
+        "avisos": 12,
+        "cumplidos": 8,
+        "brotes": 8,
+        "escapados": 0,
+        "precision": 0.667,
+        "sensibilidad": 1.0,
+        "f1": 0.8,
+        "exactitud": 0.892
+      },
+      {
+        "alternativa": "bosque",
+        "casos": "no estaban en brote",
+        "avisos": 2,
+        "cumplidos": 1,
+        "brotes": 2,
+        "escapados": 1,
+        "precision": 0.5,
+        "sensibilidad": 0.5,
+        "f1": 0.5,
+        "exactitud": 0.926
+      },
+      {
+        "alternativa": "sigue_en_brote",
+        "casos": "no estaban en brote",
+        "avisos": 0,
+        "cumplidos": 0,
+        "brotes": 2,
+        "escapados": 2,
+        "precision": 0.0,
+        "sensibilidad": 0.0,
+        "f1": 0.0,
+        "exactitud": 0.926
+      },
+      {
+        "alternativa": "cerca_del_limite",
+        "casos": "no estaban en brote",
+        "avisos": 3,
+        "cumplidos": 2,
+        "brotes": 2,
+        "escapados": 0,
+        "precision": 0.667,
+        "sensibilidad": 1.0,
+        "f1": 0.8,
+        "exactitud": 0.963
+      }
+    ],
+    "43": [
+      {
+        "alternativa": "bosque",
+        "casos": "todos",
+        "avisos": 14,
+        "cumplidos": 14,
+        "brotes": 18,
+        "escapados": 4,
+        "precision": 1.0,
+        "sensibilidad": 0.778,
+        "f1": 0.875,
+        "exactitud": 0.892
+      },
+      {
+        "alternativa": "sigue_en_brote",
+        "casos": "todos",
+        "avisos": 14,
+        "cumplidos": 13,
+        "brotes": 18,
+        "escapados": 5,
+        "precision": 0.929,
+        "sensibilidad": 0.722,
+        "f1": 0.813,
+        "exactitud": 0.838
+      },
+      {
+        "alternativa": "cerca_del_limite",
+        "casos": "todos",
+        "avisos": 14,
+        "cumplidos": 14,
+        "brotes": 18,
+        "escapados": 4,
+        "precision": 1.0,
+        "sensibilidad": 0.778,
+        "f1": 0.875,
+        "exactitud": 0.892
+      },
+      {
+        "alternativa": "bosque",
+        "casos": "no estaban en brote",
+        "avisos": 2,
+        "cumplidos": 2,
+        "brotes": 5,
+        "escapados": 3,
+        "precision": 1.0,
+        "sensibilidad": 0.4,
+        "f1": 0.571,
+        "exactitud": 0.87
+      },
+      {
+        "alternativa": "sigue_en_brote",
+        "casos": "no estaban en brote",
+        "avisos": 0,
+        "cumplidos": 0,
+        "brotes": 5,
+        "escapados": 5,
+        "precision": 0.0,
+        "sensibilidad": 0.0,
+        "f1": 0.0,
+        "exactitud": 0.783
+      },
+      {
+        "alternativa": "cerca_del_limite",
+        "casos": "no estaban en brote",
+        "avisos": 2,
+        "cumplidos": 2,
+        "brotes": 5,
+        "escapados": 3,
+        "precision": 1.0,
+        "sensibilidad": 0.4,
+        "f1": 0.571,
+        "exactitud": 0.87
+      }
+    ]
+  }
+}

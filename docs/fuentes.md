@@ -27,6 +27,16 @@ Las copias del repositorio se descargaron el 4 de diciembre de 2026.
 - En el repo: `data/raw/boletin/`. El programa comprueba que las filas sumen el total nacional
 - Las cifras son preliminares
 
+### Boletines 39 y 43 de 2026 (INS), para validar
+
+- <https://www.ins.gov.co/buscador-eventos/BoletinEpidemiologico/2026_Boletin_epidemiologico_semana_39.pdf>
+  (tabla 16, página 30; datos hasta la semana 38)
+- <https://www.ins.gov.co/buscador-eventos/BoletinEpidemiologico/2026_Boletin_epidemiologico_semana_43.pdf>
+  (tabla 18, página 31; datos hasta la semana 42)
+- En el repo: `boletin_2026_se39_casos.csv` y `se43` en `data/raw/boletin/`. Los PDF no se suben.
+- Para extraerlos de nuevo, ponga los PDF en esa carpeta y ejecute
+  `python -m dengue_ruta.extract.boletin --anteriores`
+
 ### Contornos municipales (geoBoundaries)
 
 - <https://www.geoboundaries.org> · Colombia ADM2, límites del DANE de 2020, CC BY 4.0
@@ -86,6 +96,13 @@ Las copias del repositorio se descargaron el 4 de diciembre de 2026.
   (4.638 adultos de Brasil y 361 de Malasia)
 - Comando: `dengue-ruta run dengue`
 - El archivo no trae casos descartados (`CLASSI_FIN` = 5).
+
+### Guía clínica de dengue (OPS)
+
+- Organización Panamericana de la Salud. *Dengue: guías para la atención de enfermos en la
+  Región de las Américas.* 2.ª ed. Washington, DC: OPS, 2016. ISBN 978-92-75-31890-4.
+- Uso: criterios de los grupos A, B1, B2 y C y recomendaciones de la vista paciente, redactadas
+  con palabras propias. La guía tiene derechos reservados y **no** se incluye en el repositorio.
 
 ## Fuentes sugeridas por el reto que aún no usamos
 

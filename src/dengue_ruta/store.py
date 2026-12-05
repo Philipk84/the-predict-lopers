@@ -8,6 +8,8 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from dengue_ruta.triage import PRIORIDAD
+
 BOGOTA = timezone(timedelta(hours=-5))
 IPS_DEMO = "IPS Demostración Cali"
 FRANJAS = ("En las próximas 2 horas", "Entre 2 y 4 horas", "Entre 4 y 8 horas")
@@ -49,10 +51,10 @@ def crear_preaviso(path: Path, *, franja: str, prioridad: str, motivos: str) -> 
 
 
 def listar_preavisos(path: Path) -> list[dict]:
-    """Urgencias primero y, dentro de cada prioridad, la franja más próxima."""
+    """Grupo C primero (C, B2, B1, A) y, dentro de cada grupo, la franja más próxima."""
     with closing(_connect(path)) as con:
         rows = [dict(row) for row in con.execute("SELECT * FROM preavisos_demo")]
-    orden = {"urgencias": 0, "prioritaria": 1, "casa": 2}
+    orden = {grupo: i for i, grupo in enumerate(PRIORIDAD)}
     return sorted(
         rows,
         key=lambda r: (orden.get(r["prioridad"], 9), FRANJAS.index(r["franja"]), r["hora_aviso"]),

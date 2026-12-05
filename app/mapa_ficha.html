@@ -45,6 +45,8 @@ path:focus-visible{outline:none;stroke:var(--ama)}
 .bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar span:last-child{text-align:right;font-weight:700;white-space:nowrap}
 .bar.on{background:#F4C64F33}
+.bar.sin{color:var(--mut)}
+.bar.sin span:last-child{font-weight:400}
 .vacio{color:var(--mut);font-size:15px;padding:20px 0}
 </style>
 </head>
@@ -53,9 +55,9 @@ path:focus-visible{outline:none;stroke:var(--ama)}
 <div class="fila">
 <div class="card">
 <div class="tit"><span class="paso">1</span><h3>Elige tu departamento</h3></div>
-<p class="exp">El color es la probabilidad de brote en las próximas 4 semanas. Pasa el cursor para ver el nombre y toca para abrir su ficha.</p>
+<p class="exp">El color es la probabilidad de brote que dio el modelo para esas 4 semanas. Pasa el cursor para ver el nombre y toca para abrir su ficha.</p>
 <span class="hz dep" id="hz-dep"></span>
-<svg id="mapa" role="img" aria-label="Mapa de Colombia por departamento o distrito"></svg>
+<svg id="mapa" role="img" aria-label="Mapa de Colombia por departamento"></svg>
 <div class="leg" id="leg"></div>
 </div>
 <div class="card" id="dep"></div>
@@ -67,13 +69,13 @@ path:focus-visible{outline:none;stroke:var(--ama)}
 <script>
 {
 const D=JSON.parse(document.getElementById('datos').textContent);
-const C={sal:'#B8D6CA',ama:'#F4C64F',ter:'#CD3939',pet:'#075E59',crema:'#FFF8E7',sin:'#ECE6D6'};
+const C={sal:'#B8D6CA',ama:'#F4C64F',ter:'#CD3939',pet:'#075E59',crema:'#FFF8E7',sin:'#CFCBC2'};
 const nivel=p=>p==null?{t:'Sin evaluar',c:C.sin,k:'sin'}:p>=.5?{t:'Alta',c:C.ter,k:'ter'}:p>=.25?{t:'Media',c:C.ama,k:'ama'}:{t:'Baja',c:C.sal,k:'sal'};
 const pct=p=>p==null?'sin evaluar':Math.round(p*100)+' %';
 const num=n=>Number(n).toLocaleString('es-CO',{maximumFractionDigits:0});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const area=t=>(t.caja[2]-t.caja[0])*(t.caja[3]-t.caja[1]);
-D.territorios.sort((a,b)=>area(b)-area(a)); // los pequeños (distritos) quedan encima
+D.territorios.sort((a,b)=>area(b)-area(a)); // los pequeños quedan encima
 const T=Object.fromEntries(D.territorios.map(t=>[t.nombre,t]));
 const $=id=>document.getElementById(id);
 const tip=$('tip');
@@ -90,14 +92,14 @@ function mapa(){
 
 function ficha(){
   const t=T[sel],L=nivel(t.p);
-  let h='<div class="tit"><span class="paso">2</span><h3>'+(t.distrito?'Distrito':'Departamento')+' seleccionado</h3></div><h2 style="margin:6px 0 10px">'+esc(t.nombre)+'</h2>';
+  let h='<div class="tit"><span class="paso">2</span><h3>'+(t.nombre==='Bogotá D.C.'?'Distrito Capital':'Departamento')+' seleccionado</h3></div><h2 style="margin:6px 0 10px">'+esc(t.nombre)+'</h2>';
   if(t.p==null){h+='<p class="exp" style="font-size:15px">'+esc(D.nota_sin_dep)+'</p>';$('dep').innerHTML=h;return}
   const tope=Math.max(t.casos_recientes,t.limite)*1.15||1,pasa=t.casos_recientes>t.limite;
-  h+='<div class="dato"><p class="exp" style="margin:0">Probabilidad de brote en las próximas 4 semanas</p><p class="big">'+pct(t.p)+'</p><span class="pill" style="background:'+L.c+';color:'+(L.k==='ter'?'#fff':'#0f3431')+'">Probabilidad '+L.t.toLowerCase()+'</span></div>'+
-  '<div class="dato"><p class="exp" style="margin:0">Casos de las últimas 4 semanas frente al límite de lo normal para esta época (la raya)</p>'+
+  h+='<div class="dato"><p class="exp" style="margin:0">Probabilidad de brote que dio el modelo para las 4 semanas siguientes</p><p class="big">'+pct(t.p)+'</p><span class="pill" style="background:'+L.c+';color:'+(L.k==='ter'?'#fff':'#0f3431')+'">Probabilidad '+L.t.toLowerCase()+'</span></div>'+
+  '<div class="dato"><p class="exp" style="margin:0">Casos de las 4 semanas anteriores al aviso frente al límite de lo normal (la raya)</p>'+
   '<div class="meter"><b style="width:'+Math.min(100,t.casos_recientes/tope*100)+'%;background:'+(pasa?C.ter:C.sal)+'"></b><s style="left:'+Math.min(99,t.limite/tope*100)+'%"></s></div>'+
   '<p style="margin:0;font-size:15px"><b>'+num(t.casos_recientes)+'</b> casos · límite '+num(t.limite)+' · '+(pasa?'<b style="color:'+C.ter+'">por encima</b>':'por debajo')+'</p></div>'+
-  '<div class="dato"><p class="exp" style="margin:0">Cómo lo clasifica hoy el Instituto Nacional de Salud</p><p style="margin:4px 0 0;font-size:17px;font-weight:700">'+esc(t.situacion_ins)+'</p></div>';
+  '<div class="dato"><p class="exp" style="margin:0">Qué pasó después</p><p style="margin:4px 0 0;font-size:17px;font-weight:700">'+(t.brote?'Hubo brote':'No hubo brote')+'</p><p style="margin:0;font-size:15px">'+num(t.casos_despues)+' casos en las 4 semanas siguientes · límite '+num(t.limite)+'</p></div>';
   $('dep').innerHTML=h;
 }
 
@@ -116,19 +118,20 @@ function rotulos(ms,escala){
 
 function municipios(){
   const t=T[sel],ms=D.municipios.filter(m=>m.territorio===t.nombre);
-  const ev=ms.filter(m=>m.p!=null).sort((a,b)=>b.p-a.p),n={ter:0,ama:0,sal:0};ev.forEach(m=>n[nivel(m.p).k]++);
+  const ev=ms.filter(m=>m.p!=null).sort((a,b)=>b.p-a.p),n={ter:0,ama:0,sal:0};
+  const sin=ms.filter(m=>m.p==null).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));ev.forEach(m=>n[nivel(m.p).k]++);
   let h='<div class="tit"><span class="paso">3</span><h3>Municipios de '+esc(t.nombre)+'</h3></div>'+
-  '<p class="exp">Cada municipio con el color de su último aviso. Sirve para ver dónde venía más fuerte el dengue dentro del departamento, no cómo está hoy.</p>'+
+  '<p class="exp">Cada municipio con el color de su aviso de la misma fecha. Sirve para ver dónde venía más fuerte el dengue dentro del departamento, no cómo está hoy.</p>'+
   '<span class="hz mun">'+esc(D.horizonte_mun)+'</span>';
   if(!ms.length){$('muni').innerHTML=h+'<p class="vacio">No hay municipios para mostrar.</p>';return}
-  const b=t.caja,pad=6,w=b[2]-b[0],hh=b[3]-b[1],escala=Math.max(w,hh)/560;
+  const b=t.caja,pad=3,w=b[2]-b[0],hh=b[3]-b[1],escala=Math.max(w,hh)/560;
   let svg='<svg id="smun" viewBox="'+(b[0]-pad)+' '+(b[1]-pad)+' '+(w+2*pad)+' '+(hh+2*pad)+'" style="max-height:540px" role="img" aria-label="Municipios de '+esc(t.nombre)+'">';
   for(const m of ms)svg+='<path d="'+m.d+'" data-id="'+m.cod+'" fill="'+nivel(m.p).c+'" stroke="#fff" stroke-width="'+(m.cod===marcado?3:1.4)+'" vector-effect="non-scaling-stroke"/>';
   const mk=ms.find(m=>m.cod===marcado);if(mk)svg+='<path d="'+mk.d+'" fill="none" stroke="'+C.pet+'" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/>';
   svg+='<path d="'+t.d+'" fill="none" stroke="'+C.pet+'" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>'+rotulos(ms,escala)+'</svg>';
-  const res=ev.length?'<p class="exp" style="margin-top:10px">'+n.ter+' en alta · '+n.ama+' en media · '+n.sal+' en baja'+(ms.length>ev.length?' · '+(ms.length-ev.length)+' sin evaluar (menos de 20 casos en el año)':'')+'</p>':'';
-  const lista=ev.length?ev.map(m=>'<div class="bar'+(m.cod===marcado?' on':'')+'" data-cod="'+m.cod+'"><span title="'+esc(m.nombre)+'">'+esc(m.nombre)+'</span><span><b style="width:'+Math.round(m.p*100)+'%;background:'+nivel(m.p).c+'"></b></span><span>'+pct(m.p)+'</span></div>').join(''):'<p class="vacio">Ningún municipio tuvo casos suficientes para evaluarlo.</p>';
-  h+='<div class="mun" style="margin-top:12px"><div><div class="mapamun">'+svg+'</div>'+res+'</div><div><h3 style="font-size:15px;margin-bottom:6px">De mayor a menor probabilidad</h3><p class="exp" style="margin-top:0">Toca un municipio en el mapa o en la lista para ubicarlo.</p><div class="lista">'+lista+'</div></div></div>';
+  const res='<p class="exp" style="margin-top:10px">'+n.ter+' en alta · '+n.ama+' en media · '+n.sal+' en baja'+(sin.length?' · '+sin.length+' sin evaluar, en gris (menos de 20 casos en el año)':'')+'</p>';
+  const lista=[...ev,...sin].map(m=>'<div class="bar'+(m.p==null?' sin':'')+(m.cod===marcado?' on':'')+'" data-cod="'+m.cod+'"><span title="'+esc(m.nombre)+'">'+esc(m.nombre)+'</span>'+(m.p==null?'<span>sin evaluar</span><span>—</span>':'<span><b style="width:'+Math.round(m.p*100)+'%;background:'+nivel(m.p).c+'"></b></span><span>'+pct(m.p)+'</span>')+'</div>').join('');
+  h+='<div class="mun" style="margin-top:12px"><div><div class="mapamun">'+svg+'</div>'+res+'</div><div><h3 style="font-size:15px;margin-bottom:6px">De mayor a menor probabilidad</h3><p class="exp" style="margin-top:0">Toca un municipio en el mapa o en la lista para ubicarlo. Al final van los que no se evaluaron.</p><div class="lista">'+lista+'</div></div></div>';
   $('muni').innerHTML=h;
   $('smun').addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.id;if(c){marcado=c;municipios()}});
   $('smun').addEventListener('mousemove',e=>{const c=e.target.dataset&&e.target.dataset.id;const m=c&&ms.find(x=>x.cod===c);mostrar(e,m?m.nombre+' · '+pct(m.p):null)});

@@ -1,94 +1,228 @@
-"""Contornos ligeros para el mapa con ficha: departamentos o distritos y municipios.
+"""Contornos ligeros para el mapa con ficha: departamentos y municipios.
 
-Une los municipios de cada territorio del boletín (departamento o distrito), simplifica
-los contornos y los guarda ya proyectados como trazos SVG, para que la página los dibuje
-sin librerías de mapas.
+Parte de los contornos originales, donde dos municipios vecinos comparten exactamente los
+mismos puntos de su límite. Cada tramo de límite se simplifica una sola vez, para los dos
+lados, así que no quedan huecos ni traslapos. El contorno de un departamento es el borde
+exterior de sus municipios (los distritos como Santa Marta o Cali hacen parte del suyo).
+Los contornos se guardan ya proyectados como trazos SVG: la página los dibuja sin
+librerías de mapas.
 
-Requiere shapely solo al generar el archivo (la app no lo usa):
-    pip install shapely
-    python -m dengue_ruta.datos.mapa_ligero
+Uso: python -m dengue_ruta.datos.mapa_ligero  (requiere haber corrido datos.mapa)
 """
 
 from __future__ import annotations
 
 import json
+from collections import Counter, defaultdict
 
 from dengue_ruta.config import Paths
-from dengue_ruta.models.actual import territory
+from dengue_ruta.datos.mapa import polygons
+from dengue_ruta.models.actual import departamento
 
 #: lon mínima, lon máxima, lat mínima, lat máxima (Colombia continental)
 LIMITES = (-79.2, -66.7, -4.35, 12.6)
 ESCALA = 40  # píxeles por grado
-TOLERANCIA_TERRITORIO = 0.03  # grados
-TOLERANCIA_MUNICIPIO = 0.012
-SIN_TERRITORIO = "Bogotá D.C."  # sin población en riesgo: no está en el boletín
+TOLERANCIA = 0.006  # grados (unos 650 m)
+CAPITAL = "Bogotá D.C."  # no es un departamento y no tiene población en riesgo
+#: áreas del archivo de contornos que hoy hacen parte de un municipio. Mapiripana (Guainía)
+#: se sumó a Barrancominas al crearse ese municipio (ordenanza 248 de 2019)
+ANEXADAS = {"Mapiripana": "94343"}
+
+Punto = tuple[float, float]
 
 
-def projector():
-    lon0, _, _, lat1 = LIMITES
-
-    def point(lon: float, lat: float) -> tuple[int, int]:
-        return round((lon - lon0) * ESCALA), round((lat1 - lat) * ESCALA)
-
-    return point
+def in_frame(ring: list[Punto]) -> bool:
+    lon0, lon1, lat0, lat1 = LIMITES
+    lon = sum(p[0] for p in ring) / len(ring)
+    lat = sum(p[1] for p in ring) / len(ring)
+    return lon0 <= lon <= lon1 and lat0 <= lat <= lat1
 
 
-def svg_path(geometry, point) -> str:
-    polygons = [geometry] if geometry.geom_type == "Polygon" else list(geometry.geoms)
-    polygons = [p for p in polygons if p.geom_type == "Polygon"]
-    out = []
-    for polygon in polygons:
-        if len(polygons) > 1 and polygon.area < 0.0004:  # islotes que no se ven
+def edges(ring: list[Punto]):
+    """Lados de un anillo cerrado, sin importar el sentido."""
+    return (frozenset((a, b)) for a, b in zip(ring, ring[1:], strict=False) if a != b)
+
+
+def offset(point: Punto, a: Punto, b: Punto) -> float:
+    """Distancia de un punto a la recta que une ``a`` y ``b``."""
+    (px, py), (ax, ay), (bx, by) = point, a, b
+    dx, dy = bx - ax, by - ay
+    length = (dx * dx + dy * dy) ** 0.5
+    if length == 0:
+        return ((px - ax) ** 2 + (py - ay) ** 2) ** 0.5
+    return abs(dx * (py - ay) - dy * (px - ax)) / length
+
+
+def douglas_peucker(line: list[Punto], tolerance: float) -> list[Punto]:
+    """Puntos que se conservan de una línea abierta; los extremos siempre quedan."""
+    keep = {0, len(line) - 1}
+    stack = [(0, len(line) - 1)]
+    while stack:
+        a, b = stack.pop()
+        if b - a < 2:
             continue
-        for ring in [polygon.exterior, *polygon.interiors]:  # los huecos son distritos
-            points = []
-            for lon, lat in ring.coords:
-                xy = point(lon, lat)
-                if not points or xy != points[-1]:
-                    points.append(xy)
-            if len(points) > 2:
-                out.append("M" + "L".join(f"{x},{y}" for x, y in points) + "Z")
+        distances = [offset(point, line[a], line[b]) for point in line[a + 1 : b]]
+        farthest = max(distances)
+        if farthest > tolerance:
+            middle = a + 1 + distances.index(farthest)
+            keep.add(middle)
+            stack += [(a, middle), (middle, b)]
+    return [line[i] for i in sorted(keep)]
+
+
+def kept_points(rings: list[list[Punto]], tolerance: float = TOLERANCIA) -> set[Punto]:
+    """Puntos que sobreviven. Se decide por tramo de límite, igual para ambos vecinos."""
+    around = defaultdict(set)
+    for ring in rings:
+        for a, b in zip(ring, ring[1:], strict=False):
+            if a != b:
+                around[a].add(b)
+                around[b].add(a)
+    junctions = {p for p, others in around.items() if len(others) != 2}
+
+    kept = set(junctions)
+    for ring in rings:
+        open_ring = ring[:-1]
+        cuts = [i for i, p in enumerate(open_ring) if p in junctions]
+        # sin cruces (isla o enclave): se empieza en un punto fijo, el menor
+        start = cuts[0] if cuts else open_ring.index(min(open_ring))
+        loop = open_ring[start:] + open_ring[:start] + [open_ring[start]]
+        arc = [loop[0]]
+        for point in loop[1:]:
+            arc.append(point)
+            if point in junctions or len(arc) == len(loop):
+                line = min(arc, arc[::-1])
+                if line[0] == line[-1]:  # tramo cerrado: partirlo en el punto más lejano
+                    x, y = line[0]
+                    half = max(
+                        range(len(line)),
+                        key=lambda i: (line[i][0] - x) ** 2 + (line[i][1] - y) ** 2,
+                    )
+                    kept.update(douglas_peucker(line[: half + 1], tolerance))
+                    kept.update(douglas_peucker(line[half:], tolerance))
+                else:
+                    kept.update(douglas_peucker(line, tolerance))
+                arc = [point]
+    # un anillo diminuto no puede quedar reducido a una línea
+    for ring in rings:
+        if len({p for p in ring if p in kept}) < 3:
+            kept.update(ring)
+    return kept
+
+
+def thin(ring: list[Punto], kept: set[Punto]) -> list[Punto]:
+    out = [p for p in ring[:-1] if p in kept]
+    return [*out, out[0]]
+
+
+def outline(rings: list[list[Punto]]) -> list[list[Punto]]:
+    """Borde exterior de un grupo de anillos: los lados que no comparten entre sí."""
+    count = Counter(edge for ring in rings for edge in edges(ring))
+    around = defaultdict(list)
+    for edge, times in count.items():
+        if times == 1:
+            a, b = sorted(edge)
+            around[a].append(b)
+            around[b].append(a)
+    for others in around.values():
+        others.sort()
+    loops = []
+    for start in sorted(around):
+        while around[start]:
+            loop = [start]
+            while around[loop[-1]]:
+                here = loop[-1]
+                there = around[here].pop()
+                around[there].remove(here)
+                loop.append(there)
+                if there == start:
+                    break
+            loops.append(loop)
+    return loops
+
+
+def label_point(ring: list[Punto]) -> Punto:
+    """Un punto dentro del anillo: el centro del tramo horizontal más ancho a media altura."""
+    ys = [p[1] for p in ring]
+    y = (min(ys) + max(ys)) / 2 + 1e-7
+    xs = sorted(
+        x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+        for (x1, y1), (x2, y2) in zip(ring, ring[1:], strict=False)
+        if (y1 > y) != (y2 > y)
+    )
+    left, right = max(zip(xs[::2], xs[1::2], strict=False), key=lambda s: s[1] - s[0])
+    return (left + right) / 2, y
+
+
+def area(ring: list[Punto]) -> float:
+    return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:], strict=False))) / 2
+
+
+def project(point: Punto) -> Punto:
+    lon0, _, _, lat1 = LIMITES
+    return round((point[0] - lon0) * ESCALA, 1), round((lat1 - point[1]) * ESCALA, 1)
+
+
+def number(value: float) -> str:
+    return f"{value:.1f}".removesuffix(".0")
+
+
+def svg_path(rings: list[list[Punto]]) -> str:
+    out = []
+    for ring in rings:
+        points = [f"{number(x)},{number(y)}" for x, y in map(project, ring[:-1])]
+        out.append("M" + "L".join(points) + "Z")
     return "".join(out)
 
 
 def build(paths: Paths) -> dict:
-    from shapely import simplify
-    from shapely.geometry import box, shape
-    from shapely.ops import unary_union
+    def read(path):
+        return json.loads(path.read_text(encoding="utf-8"))["features"]
 
-    point = projector()
-    lon0, lon1, lat0, lat1 = LIMITES
-    frame = box(lon0, lat0, lon1, lat1)
-    features = json.loads(
-        (paths.gold / "brote" / "municipios.geojson").read_text(encoding="utf-8")
-    )["features"]
+    originals = read(paths.raw / "mapa" / "municipios_geoboundaries.geojson")
+    # mismo orden que los originales; trae el código DIVIPOLA de cada contorno
+    coded = read(paths.gold / "brote" / "municipios.geojson")
+    if len(originals) != len(coded):
+        raise ValueError("Los contornos no coinciden: ejecute python -m dengue_ruta.datos.mapa")
 
-    municipios, grupos = [], {}
-    for feature in features:
-        cod = feature["properties"]["cod"]
-        if not cod:
-            continue
-        geometry = shape(feature["geometry"]).buffer(0).intersection(frame)
-        if geometry.is_empty:
-            continue
-        nombre = territory(cod) or SIN_TERRITORIO
-        grupos.setdefault(nombre, []).append(geometry)
-        trazo = svg_path(simplify(geometry, TOLERANCIA_MUNICIPIO), point)
-        if trazo:
-            centro = geometry.representative_point()  # dónde va el nombre
-            x, y = point(centro.x, centro.y)
-            municipios.append({"cod": cod, "territorio": nombre, "d": trazo, "x": x, "y": y})
+    shapes = []  # (código o None, anillos)
+    for original, known in zip(originals, coded, strict=True):
+        rings = [
+            [(round(p[0], 5), round(p[1], 5)) for p in ring]
+            for polygon in polygons(original["geometry"])
+            for ring in polygon
+        ]
+        rings = [ring for ring in rings if in_frame(ring)]
+        if rings:
+            name = original["properties"]["shapeName"]
+            shapes.append((known["properties"]["cod"] or ANEXADAS.get(name), rings))
+
+    kept = kept_points([ring for _, rings in shapes for ring in rings])
+    by_code, loose = defaultdict(list), []
+    for cod, rings in shapes:
+        thinned = [thin(ring, kept) for ring in rings]
+        (by_code[cod] if cod else loose).extend(thinned)
+    if loose:
+        raise ValueError("Hay contornos sin código: agréguelos a ANEXADAS.")
+
+    group_of = {cod: departamento(cod) or CAPITAL for cod in by_code}
+    municipios, grupos = [], defaultdict(list)
+    for cod, rings in by_code.items():
+        group = group_of[cod]
+        grupos[group] += rings
+        shape = outline(rings)  # borra el límite interno de las áreas anexadas
+        x, y = project(label_point(max(shape, key=area)))
+        municipios.append({"cod": cod, "territorio": group, "d": svg_path(shape), "x": x, "y": y})
 
     territorios = []
-    for nombre, partes in sorted(grupos.items()):
-        geometry = simplify(unary_union([p.buffer(0.002) for p in partes]), TOLERANCIA_TERRITORIO)
-        x0, y1 = point(geometry.bounds[0], geometry.bounds[1])
-        x1, y0 = point(geometry.bounds[2], geometry.bounds[3])
+    for name, rings in sorted(grupos.items()):
+        loops = outline(rings)
+        xs, ys = zip(*(project(p) for loop in loops for p in loop), strict=True)
         territorios.append(
-            {"nombre": nombre, "d": svg_path(geometry, point), "caja": [x0, y0, x1, y1]}
+            {"nombre": name, "d": svg_path(loops), "caja": [min(xs), min(ys), max(xs), max(ys)]}
         )
 
-    ancho, alto = point(lon1, lat0)
+    ancho, alto = project((LIMITES[1], LIMITES[2]))
     target = paths.gold / "mapa" / "mapa_ligero.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
@@ -100,7 +234,7 @@ def build(paths: Paths) -> dict:
         encoding="utf-8",
     )
     return {
-        "territorios": len(territorios),
+        "departamentos": len(territorios),
         "municipios": len(municipios),
         "tamano_kb": round(target.stat().st_size / 1024),
     }

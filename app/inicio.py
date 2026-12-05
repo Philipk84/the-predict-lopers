@@ -21,11 +21,16 @@ persona, salud = st.columns(2, gap="medium")
 with persona, st.container(border=True):
     st.markdown("#### Vivo en Colombia")
     st.markdown(
-        "Quiero saber cómo está el dengue en mi departamento y en mi municipio, y qué hacer "
-        "en casa."
+        "Quiero ver el riesgo de dengue que se estimó para mi departamento y mi municipio "
+        "(datos de 2024) y qué hacer en casa. Si ya me diagnosticaron, saber qué tan grave es."
     )
     st.page_link(
         "pages/5_Mapa_de_riesgo.py", label="Ver el riesgo en mi zona", icon=":material/map:"
+    )
+    st.page_link(
+        "pages/1_Paciente.py",
+        label="Ya tengo dengue: ¿qué tan grave es?",
+        icon=":material/stethoscope:",
     )
 with salud, st.container(border=True):
     st.markdown("#### Trabajo en salud")
@@ -41,6 +46,9 @@ with salud, st.container(border=True):
             "pages/3_Mapa.py",
             label="Historial por municipio (2023 y 2024)",
             icon=":material/history:",
+        )
+        st.page_link(
+            "pages/2_IPS.py", label="Tablero de la IPS", icon=":material/local_hospital:"
         )
     else:
         st.page_link("acceso.py", label="Ingresar con mi cuenta", icon=":material/lock:")

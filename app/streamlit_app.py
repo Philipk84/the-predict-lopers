@@ -15,7 +15,13 @@ inicio = st.Page("inicio.py", title="Inicio", icon=":material/home:", default=Tr
 personas = st.Page(
     "pages/5_Mapa_de_riesgo.py", title="Riesgo en mi zona", icon=":material/map:", url_path="riesgo"
 )
-paginas = {"": [inicio], "Para personas": [personas]}
+dengue = st.Page(
+    "pages/1_Paciente.py",
+    title="Tengo dengue",
+    icon=":material/stethoscope:",
+    url_path="tengo-dengue",
+)
+paginas = {"": [inicio], "Para personas": [personas, dengue]}
 
 if sesion.persona():
     paginas["Para equipos de salud"] = [
@@ -30,6 +36,12 @@ if sesion.persona():
             title="Historial por municipio",
             icon=":material/history:",
             url_path="historial",
+        ),
+        st.Page(
+            "pages/2_IPS.py",
+            title="Tablero de la IPS",
+            icon=":material/local_hospital:",
+            url_path="ips",
         ),
         st.Page("acceso.py", title="Mi sesión", icon=":material/person:", url_path="sesion"),
     ]
