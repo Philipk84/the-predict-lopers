@@ -66,8 +66,8 @@ seleccionado), `umbral`, `aviso`.
 
 ## `brote/probabilidades_brote.csv` (páginas Por municipio y Riesgo en mi zona)
 
-Las columnas anteriores para 2023-2024, más `probabilidad` (0 a 1), `nombre`, `departamento`,
-`lat` y `lon`.
+Las columnas anteriores para 2023-2025, más `ano_fin` (año de la última semana anticipada),
+`probabilidad` (0 a 1), `nombre`, `departamento`, `lat` y `lon`.
 
 ## `brote/municipios.geojson`
 
@@ -75,7 +75,7 @@ Contorno simplificado de cada municipio con `cod`, `nombre` y `departamento`.
 
 ## `departamento/probabilidades_departamento.csv` (páginas Por departamento y Riesgo en mi zona)
 
-Una fila por departamento y semana de 2023-2024. Los casos son la suma de los de sus municipios
+Una fila por departamento y semana de 2023-2025 (con `ano_fin`). Los casos son la suma de los de sus municipios
 (los distritos incluidos; Bogotá D.C. aparte) y la regla de brote es la de los municipios.
 
 | Columna | Descripción |

@@ -18,14 +18,14 @@ Generado por `python -m dengue_ruta.models.brote`.
 
 | chequeo | valor |
 | --- | --- |
-| filas_entrada | 269391 |
-| casos_entrada | 1633863 |
+| filas_entrada | 288450 |
+| casos_entrada | 1754144 |
 | casos_sin_municipio | 11413 |
 | casos_semana_invalida | 0 |
 | duplicados | 0 |
 | municipios | 1078 |
-| semanas | 939 |
-| casos_salida | 1622450 |
+| semanas | 992 |
+| casos_salida | 1742731 |
 
 ## Desarrollo (2022)
 
@@ -49,6 +49,18 @@ Generado por `python -m dengue_ruta.models.brote`.
 | bosque | 0.9 | 0.931 | 0.963 | 0.788 | 0.821 | 0.479 | 0.422 |
 | boosting | 0.903 | 0.932 | 0.964 | 0.79 | 0.824 | 0.486 | 0.43 |
 
+## Prueba extra: 2025 (mismo modelo, año que no se usó para nada)
+
+Brote en 15% de las filas.
+
+| modelo | precision_promedio | auc | aciertos_top50 | aciertos_avisos | brotes_detectados | nuevos_precision_promedio | nuevos_aciertos_top50 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| sigue_en_brote | 0.595 | 0.893 | 0.631 | 0.56 | 0.63 | 0.138 | 0.142 |
+| cerca_del_limite | 0.64 | 0.914 | 0.666 | 0.599 | 0.674 | 0.201 | 0.221 |
+| logistica | 0.726 | 0.926 | 0.742 | 0.63 | 0.71 | 0.255 | 0.251 |
+| bosque | 0.788 | 0.944 | 0.79 | 0.657 | 0.74 | 0.389 | 0.311 |
+| boosting | 0.79 | 0.945 | 0.794 | 0.662 | 0.745 | 0.393 | 0.319 |
+
 ## Prueba 2023
 
 | modelo | precision_promedio | auc | aciertos_top50 | aciertos_avisos | brotes_detectados | nuevos_precision_promedio | nuevos_aciertos_top50 |
@@ -65,7 +77,7 @@ Generado por `python -m dengue_ruta.models.brote`.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | sigue_en_brote | 0.824 | 0.874 | 0.93 | 0.734 | 0.786 | 0.226 | 0.25 |
 | cerca_del_limite | 0.836 | 0.89 | 0.916 | 0.757 | 0.81 | 0.278 | 0.337 |
-| logistica | 0.883 | 0.914 | 0.96 | 0.778 | 0.833 | 0.353 | 0.393 |
+| logistica | 0.883 | 0.914 | 0.961 | 0.778 | 0.833 | 0.353 | 0.393 |
 | bosque | 0.917 | 0.934 | 0.994 | 0.793 | 0.849 | 0.481 | 0.447 |
 | boosting | 0.919 | 0.936 | 0.993 | 0.797 | 0.853 | 0.495 | 0.457 |
 

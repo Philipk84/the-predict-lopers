@@ -67,7 +67,7 @@ def test_riesgo_en_mi_zona_orienta_a_urgencias():
     pagina = AppTest.from_file(str(APP / "pages" / "5_Mapa_de_riesgo.py"), default_timeout=30)
     assert not pagina.run().exception
     aviso = pagina.info[0].value
-    assert "2024" in aviso and "no describe la situación de hoy" in aviso
+    assert "2023 a 2025" in aviso and "no describe la situación de hoy" in aviso
     assert "urgencias" in pagina.error[0].value.lower()
 
 

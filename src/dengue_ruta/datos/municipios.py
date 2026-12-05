@@ -14,7 +14,8 @@ import pandas as pd
 
 from dengue_ruta.weeks import weeks_in_year
 
-PRIMER_ANO, ULTIMO_ANO = 2007, 2024
+PRIMER_ANO, ULTIMO_ANO = 2007, 2024  # entrenamiento y pruebas ya publicadas
+ANO_MAPA = 2025  # los mapas llegan hasta aquí (microdatos del Portal Sivigila)
 HORIZONTE = 4  # semanas que se anticipan (y ancho de la ventana)
 ANOS_CANAL = 5  # años anteriores que definen lo esperado
 T_95 = 2.776  # t de Student, 4 grados de libertad
@@ -43,23 +44,25 @@ class Series:
     casos: np.ndarray  # municipio x semana
 
 
-def calendar() -> pd.DataFrame:
+def calendar(hasta: int = ULTIMO_ANO) -> pd.DataFrame:
     return pd.DataFrame(
         [
             (year, week)
-            for year in range(PRIMER_ANO, ULTIMO_ANO + 1)
+            for year in range(PRIMER_ANO, hasta + 1)
             for week in range(1, weeks_in_year(year) + 1)
         ],
         columns=["ano", "semana"],
     )
 
 
-def build_series(counts: pd.DataFrame, divipola: pd.DataFrame) -> tuple[Series, dict]:
+def build_series(
+    counts: pd.DataFrame, divipola: pd.DataFrame, hasta: int = ULTIMO_ANO
+) -> tuple[Series, dict]:
     """Rejilla completa municipio x semana a partir de los registros con casos."""
     data = counts.copy()
     data["cod"] = data["cod_mun_o"].astype(int).astype(str).str.zfill(5)
     known = data["cod"].isin(divipola["cod_mpio"])
-    weeks = calendar()
+    weeks = calendar(hasta)
     in_calendar = pd.MultiIndex.from_frame(data[["ano", "semana"]]).isin(
         pd.MultiIndex.from_frame(weeks)
     )
@@ -219,11 +222,18 @@ def build_table(series: Series) -> pd.DataFrame:
     return table
 
 
-def load(raw: Path) -> tuple[Series, dict]:
+def load(raw: Path, hasta: int = ULTIMO_ANO) -> tuple[Series, dict]:
+    """Casos hasta el año ``hasta``.
+
+    Los municipios son los que ya aparecían hasta ``ULTIMO_ANO``: así agregar un año no
+    cambia las variables de vecindad con las que se entrenó y probó el modelo.
+    """
     folder = raw / "municipios"
     counts = pd.concat(
         [pd.read_csv(path) for path in sorted(folder.glob("dengue_municipios_*.csv"))],
         ignore_index=True,
     )
     divipola = pd.read_csv(folder / "divipola.csv", dtype=str)
-    return build_series(counts, divipola)
+    counts = counts[counts["ano"] <= hasta]
+    conocidos = counts.loc[counts["ano"] <= ULTIMO_ANO, "cod_mun_o"]
+    return build_series(counts[counts["cod_mun_o"].isin(conocidos)], divipola, hasta)

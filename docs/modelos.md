@@ -58,8 +58,30 @@ Cifras de `python -m dengue_ruta.models.departamento`; tabla completa en
   brotes avisados.
 - Entre 50 y 75 % se queda corto: hubo brote 76 % de las veces.
 
+### Prueba extra con 2025
+
+El mismo modelo ya entrenado (2012-2022), aplicado a 2025 sin cambiar nada. 2025 fue tranquilo:
+brote en 15 % de las filas municipales.
+
+| Municipios, 2025 | Precisión promedio | AUC | Brotes nuevos (precisión promedio) |
+| --- | ---: | ---: | ---: |
+| Sigue en brote | 0,595 | 0,893 | 0,138 |
+| Cerca del límite | 0,640 | 0,914 | 0,201 |
+| **Bosque aleatorio** | **0,788** | **0,944** | **0,389** |
+
+| Departamentos, 2025 | Precisión promedio | Avisos cumplidos | Brotes avisados |
+| --- | ---: | ---: | ---: |
+| Sigue en brote | 0,857 | 73 % | 85 % |
+| Cerca del límite | 0,885 | 76 % | 84 % |
+| **Bosque aleatorio** | **0,880** | **85 %** | **82 %** |
+
+- Por municipio la ventaja del bosque es clara. Por departamento su precisión promedio empata con
+  la regla «cerca del límite»: cumple más avisos y avisa algo menos brotes.
+- Con aviso desde 50 %, los municipios cumplieron 78 % de los avisos y avisaron 62 % de los brotes.
+- Los datos de 2025 vienen de otra fuente (microdatos, solo dengue 210).
+
 **Boletín INS 2026 (`models/actual.py`).** Antes alimentaba la página por departamento con otra
-definición de lo esperado. Ya no se usa en los mapas; queda como contraste en
+definición de lo esperado. La app ya no lo muestra; queda como análisis en
 [informe_actual.md](../data/gold/actual/informe_actual.md).
 
 ### Validación con 2026 (método del boletín)
@@ -106,12 +128,15 @@ correr: adoptar solo si con 2022 la precisión promedio mejora al menos 0,01. De
 
 ## Preguntas probables sobre la alerta
 
-**¿Predice el presente?** No. Los datos abiertos por municipio llegan a 2024, y los mapas usan
-la misma fuente en los dos niveles. Con datos de 2025-2026 por municipio, el mismo código daría
-el aviso actual.
+**¿Por qué no hay datos de hoy?** El modelo usa los casos de SIVIGILA por municipio y semana, y
+necesita los 5 años anteriores de cada lugar. Lo publicado que encontramos llega a 2024 en
+datos.gov.co y a 2025 en los microdatos del Portal Sivigila; no hay 2026. El Boletín
+Epidemiológico sí trae 2026, pero en un PDF con cifras preliminares, por departamento en periodos
+de 4 semanas y solo algunos municipios: no alcanza para este modelo.
 
-**¿Funciona en 2026?** Solo se pudo probar el método del boletín: se cumplieron 21 de 25 avisos,
-pero una regla simple hizo lo mismo o un poco más. La ventaja clara del modelo está en la prueba municipal 2023-2024.
+**¿Funcionaría con datos de hoy?** Se probó en 2025 sin haber usado ese año. Con los casos
+semanales de 2026 el mismo código daría el aviso, pero eso no se ha probado y habría que contar
+con el retraso de los reportes.
 
 **¿Por qué no usan clima ni población?** Los probamos y no mejoraron (ver arriba). En el
 pronóstico de Cali el clima tampoco ayudó.

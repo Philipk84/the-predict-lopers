@@ -94,8 +94,8 @@ RESULTADOS = {
     (False, False): ("Sin aviso y sin brote", "#D9D2BF"),
 }
 AVISO_DATOS = (
-    "Los datos son de 2023 y 2024. Los datos abiertos de SIVIGILA (datos.gov.co) no tienen "
-    "casos por municipio de 2025 ni de 2026, así que esto no describe la situación de hoy. "
+    "Los datos van de 2023 a 2025. No encontramos casos por municipio de 2026, así que esto "
+    "no describe la situación de hoy. "
     "Departamentos y municipios usan la misma fuente, la misma regla de brote y la misma semana."
 )
 
@@ -136,7 +136,7 @@ def elegir_semana(semanas: list[tuple[int, int]], donde=None) -> tuple[int, int]
         return fecha(week_start_date(ano, semana) + timedelta(days=6))
 
     elegida = (donde or st).select_slider(
-        "Fecha del aviso (semana de 2023 o 2024)",
+        "Fecha del aviso (semana de 2023 a 2025)",
         options=opciones,
         key="semana_aviso",
         on_change=_recordar,

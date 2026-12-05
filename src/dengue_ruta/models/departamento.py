@@ -131,34 +131,43 @@ def run(paths: Paths) -> dict:
     if elegido not in MODELOS:
         raise ValueError("El protocolo municipal eligió una regla simple: no hay modelo.")
 
-    series, _ = datos.load(paths.raw)
+    series, _ = datos.load(paths.raw, datos.ANO_MAPA)
     deps = series_departamentos(series)
     tabla = datos.build_table(deps)
     variables = tabla.attrs["variables"]
     tabla["limite_ahora"] = np.expm1(tabla["limite_actual"].astype(float)).round(1)
 
-    train, test = split(tabla, 2012, 2022), split(tabla, 2023, 2024)
+    train = split(tabla, 2012, 2022)
+    mapa = split(tabla, 2023, datos.ANO_MAPA)  # semanas que muestran las páginas
     modelo = MODELOS[elegido]().fit(train[variables], train["brote"])
-    p = modelo.predict_proba(test[variables])[:, 1]
-    y = test["brote"].to_numpy()
-    en_brote = test["en_brote_hoy"].to_numpy()
-    resultados = {nombre: evaluar(y, test[col].to_numpy(), en_brote, umbral=0.0 + 1e-9)
-                  for nombre, col in SIMPLES.items()}  # fmt: skip
-    resultados = {**resultados, elegido: evaluar(y, p, en_brote)}
+    mapa = mapa.assign(probabilidad=modelo.predict_proba(mapa[variables])[:, 1])
+
+    def comparar(filas: pd.DataFrame) -> dict:
+        real, brote_hoy = filas["brote"].to_numpy(), filas["en_brote_hoy"].to_numpy()
+        simples = {nombre: evaluar(real, filas[col].to_numpy(), brote_hoy, umbral=0.0 + 1e-9)
+                   for nombre, col in SIMPLES.items()}  # fmt: skip
+        return {**simples, elegido: evaluar(real, filas["probabilidad"].to_numpy(), brote_hoy)}
+
+    test = mapa[mapa["ano_fin"] <= 2024]
+    p, y = test["probabilidad"].to_numpy(), test["brote"].to_numpy()
+    resultados = comparar(test)
+    extra = comparar(mapa[mapa["ano"] == datos.ANO_MAPA])
 
     # mismas cifras para los municipios, con sus probabilidades de la prueba
     mun = pd.read_csv(paths.gold / "brote" / "probabilidades_brote.csv", dtype={"cod": str})
+    mun = mun[mun["ano_fin"] <= 2024]
     municipal = evaluar(mun["brote"].to_numpy(), mun["probabilidad"].to_numpy(),
                         mun["en_brote_hoy"].to_numpy())  # fmt: skip
 
     resumen = {
-        "fuente": "SIVIGILA en datos.gov.co (wns8-p38i y 4hyg-wa9d), 2007-2024",
+        "fuente": "SIVIGILA: datos.gov.co (2007-2024) y microdatos del Portal Sivigila (2025)",
         "elegido": elegido,
         "aviso_desde": AVISO,
         "territorios": int(test["cod"].nunique()),
         "filas": {"entrenamiento": len(train), "prueba": len(test)},
         "frecuencia_brote_prueba": round(float(y.mean()), 3),
         "prueba_2023_2024": redondear(resultados),
+        "prueba_2025": redondear(extra),
         "por_nivel": redondear({"departamento": resultados[elegido], "municipio": municipal}),
         "calibracion": calibration(y, p),
         "brier": round(float(brier_score_loss(y, p)), 4),
@@ -170,10 +179,10 @@ def run(paths: Paths) -> dict:
         json.dumps(resumen, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     columnas = ["cod", "ano", "semana", "casos_ultimas_4", "limite_ahora", "en_brote_hoy",
-                "casos_proximas_4", "limite", "brote"]  # fmt: skip
-    salida = test[columnas].copy()
+                "casos_proximas_4", "limite", "brote", "ano_fin"]  # fmt: skip
+    salida = mapa[columnas].copy()
     salida.insert(1, "territorio", salida["cod"].map(NOMBRES))
-    salida["probabilidad"] = np.round(p, 3)
+    salida["probabilidad"] = np.round(mapa["probabilidad"].to_numpy(), 3)
     salida.to_csv(out / "probabilidades_departamento.csv", index=False)
     serie(deps).to_csv(out / "serie_departamento.csv", index=False)
 
@@ -198,6 +207,10 @@ def run(paths: Paths) -> dict:
         "Las reglas simples avisan si su puntaje es positivo; el modelo, desde 50 %.",
         "",
         *markdown(resumen["prueba_2023_2024"]),
+        "",
+        "## Prueba extra: 2025 (mismo modelo, año que no se usó para nada)",
+        "",
+        *markdown(resumen["prueba_2025"]),
         "",
         "## Departamento frente a municipio (avisos desde 50 %)",
         "",
