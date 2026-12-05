@@ -21,7 +21,7 @@ st.markdown(
 datos = sesion.persona()
 if datos:
     st.success(f"Ya ingresaste como {datos['nombre']} ({datos['institucion']}).")
-    st.page_link("pages/4_Hoy.py", label="Ir a próximas 4 semanas", icon=":material/event:")
+    st.page_link("pages/4_Hoy.py", label="Ir al aviso por departamento", icon=":material/event:")
     if st.button("Cerrar sesión"):
         sesion.salir()
         st.rerun()

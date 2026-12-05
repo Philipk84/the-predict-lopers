@@ -24,7 +24,8 @@ VECINOS = 8
 
 DECISIONES = [
     "Se suman dengue (210) y dengue grave (220).",
-    "Histórico 4hyg-wa9d hasta 2022; wns8-p38i desde 2023. Ambos coinciden en 2022.",
+    "Histórico 4hyg-wa9d hasta 2022; wns8-p38i desde 2023. En 2022, que está en los dos, "
+    "suman los mismos casos (comparación en data/raw/municipios/cruce_2022.json).",
     "Semana sin registro = 0 casos.",
     "Se descartan códigos sin municipio en DIVIPOLA (desconocido o exterior).",
     f"Canal: media geométrica de la misma ventana en los {ANOS_CANAL} años anteriores; "

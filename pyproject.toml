@@ -18,6 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.3", "ruff>=0.8"]
+mapa = ["shapely>=2.0"]  # solo para regenerar data/gold/mapa/mapa_ligero.json
 
 [project.scripts]
 dengue-ruta = "dengue_ruta.cli:main"

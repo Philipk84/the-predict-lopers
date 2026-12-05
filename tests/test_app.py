@@ -16,14 +16,14 @@ def test_sin_sesion_el_inicio_ofrece_ingresar_y_no_las_paginas_de_salud():
     pagina = AppTest.from_file(str(APP / "streamlit_app.py"), default_timeout=30).run()
     destinos = [link.proto.page for link in pagina.get("page_link")]
     assert "ingresar" in destinos
-    assert "proximas-semanas" not in destinos and "historial" not in destinos
+    assert "departamentos" not in destinos and "historial" not in destinos
 
 
 def test_con_sesion_el_inicio_lleva_a_las_paginas_de_salud():
     pagina = AppTest.from_file(str(APP / "streamlit_app.py"), default_timeout=30)
     pagina.session_state["salud"] = {"nombre": "Ana", "institucion": "IPS", "profesion": ""}
     destinos = [link.proto.page for link in pagina.run().get("page_link")]
-    assert "proximas-semanas" in destinos and "historial" in destinos
+    assert "departamentos" in destinos and "historial" in destinos
     assert "ingresar" not in destinos
 
 

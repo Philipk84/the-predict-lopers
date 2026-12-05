@@ -11,8 +11,8 @@ from dengue_ruta import sesion
 
 st.title("DengueRuta")
 st.markdown(
-    "Estimamos en qué partes de Colombia es más probable un brote de dengue en las próximas "
-    "semanas, para que las personas se protejan a tiempo y los equipos de salud se preparen "
+    "Estimamos en qué partes de Colombia es más probable un brote de dengue en las 4 semanas "
+    "siguientes, para que las personas se protejan a tiempo y los equipos de salud se preparen "
     "antes de que lleguen los casos."
 )
 
@@ -35,11 +35,11 @@ with salud, st.container(border=True):
     )
     if sesion.persona():
         st.page_link(
-            "pages/4_Hoy.py", label="Próximas 4 semanas por departamento", icon=":material/event:"
+            "pages/4_Hoy.py", label="Aviso por departamento (2023 y 2024)", icon=":material/event:"
         )
         st.page_link(
             "pages/3_Mapa.py",
-            label="Historial por municipio (2023 y 2024)",
+            label="Aviso por municipio (2023 y 2024)",
             icon=":material/history:",
         )
     else:
@@ -48,8 +48,8 @@ with salud, st.container(border=True):
 st.subheader("Cómo funciona")
 uno, dos, tres = st.columns(3, gap="medium")
 uno.markdown(
-    "**1. Contamos los casos.** Usamos los casos de dengue que reporta el Instituto Nacional "
-    "de Salud (INS) cada semana, por departamento y por municipio."
+    "**1. Contamos los casos.** Usamos los casos semanales de dengue de SIVIGILA por "
+    "municipio. Los de cada departamento son la suma de sus municipios."
 )
 dos.markdown(
     "**2. Los comparamos con lo normal.** Para cada lugar calculamos cuántos casos son "
@@ -62,6 +62,8 @@ tres.markdown(
 
 st.subheader("Antes de usarlo")
 st.markdown(
+    "- Los mapas usan datos de 2023 y 2024. Los datos abiertos de SIVIGILA (datos.gov.co) no "
+    "tienen casos por municipio de 2025 ni de 2026, así que no muestran la situación de hoy.\n"
     "- Es un prototipo hecho en un hackathon, no un sistema oficial de vigilancia.\n"
     "- «Brote» es una definición de este proyecto, no la clasificación oficial del INS.\n"
     "- No reemplaza una consulta médica. Si tienes fiebre, consulta. Ante una emergencia, "

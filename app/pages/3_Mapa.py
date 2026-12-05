@@ -1,4 +1,4 @@
-"""Mapa de probabilidad de brote de dengue por municipio (evaluación retrospectiva)."""
+﻿"""Mapa de probabilidad de brote de dengue por municipio (evaluación retrospectiva)."""
 
 import json
 import sys
@@ -9,36 +9,39 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 import numpy as np
 import pandas as pd
-import pydeck as pdk
 import streamlit as st
+import streamlit.components.v1 as components
 
 from dengue_ruta import sesion
 from dengue_ruta.config import Paths
+from dengue_ruta.datos import municipios as fuente
+from dengue_ruta.models.departamento import serie_filas
 from dengue_ruta.vista_mapa import (
+    AVISO,
+    AVISO_DATOS,
+    GEOMETRIA,
+    LEYENDA_CASOS,
     NIVELES,
+    RESULTADOS,
     SIN_DATO,
-    capas_nombres,
+    SIN_REVELAR,
+    aciertos,
+    color_texto,
+    elegir_semana,
     fecha,
-    leer_contornos,
+    geometria_ligera,
+    grafico_casos,
+    interruptor_revelar,
     leer_nombres,
-    leyenda,
-    rgb,
+    mapa_html,
 )
 from dengue_ruta.weeks import week_start_date
 
 PRIMEROS = 50
-AVISO = 0.5  # desde esta probabilidad se considera avisado
-#: (avisado, hubo brote) -> etiqueta, color. Distintos a los de probabilidad, para no confundir.
-RESULTADOS = {
-    (True, True): ("Avisado y hubo brote", "#075E59"),
-    (True, False): ("Avisado y no hubo", "#7FB7AE"),
-    (False, True): ("Hubo brote sin aviso", "#6B3FB5"),
-    (False, False): ("Sin aviso y sin brote", "#D9D2BF"),
-}
 
 
 sesion.exigir()
-st.title("Historial por municipio")
+st.title("Aviso de brote por municipio")
 st.caption(
     "Elige una semana de 2023 o 2024 y mira qué municipios habría marcado el modelo. Luego "
     "activa «Mostrar lo que pasó después» para comparar con lo que de verdad ocurrió."
@@ -55,35 +58,41 @@ def cargar(ruta: str, version: float) -> pd.DataFrame:
     return pd.read_csv(ruta, dtype={"cod": str})
 
 
-@st.cache_data
-def cargar_contornos(ruta: str, version: float) -> list[dict]:
-    return leer_contornos(ruta)
+@st.cache_resource(show_spinner="Cargando los casos semanales por municipio...")
+def casos_semanales() -> tuple[fuente.Series, dict[str, int]]:
+    """Casos semanales de todos los municipios, leídos una sola vez (unos 1,3 s)."""
+    series, _ = fuente.load(Paths().raw)
+    return series, {c: i for i, c in enumerate(series.municipios["cod"])}
 
 
-contornos = carpeta / "municipios.geojson"
-if not contornos.is_file():
-    st.info("Faltan los contornos. Ejecute: python -m dengue_ruta.datos.mapa")
+@st.cache_data(max_entries=64)
+def serie_municipio(cod: str) -> pd.DataFrame:
+    """Casos de 4 semanas y su límite para un municipio, calculados al momento.
+
+    Es el mismo cálculo que ``serie_departamento.csv``, con una sola fila: no hace falta
+    guardar la serie de los más de mil municipios.
+    """
+    series, fila = casos_semanales()
+    i = fila[cod]
+    return serie_filas(series.casos[i : i + 1], [cod], [cod], series.semanas)
+
+
+if not GEOMETRIA.is_file():
+    st.info("Faltan los contornos. Ejecute: python -m dengue_ruta.datos.mapa_ligero")
     st.stop()
-formas = cargar_contornos(str(contornos), contornos.stat().st_mtime)
 archivo = carpeta / "probabilidades_brote.csv"
 datos = cargar(str(archivo), archivo.stat().st_mtime)
 metricas = json.loads((carpeta / "metricas_brote.json").read_text(encoding="utf-8"))
 
-st.info("Son datos de 2023 y 2024. No describen la situación de hoy.")
+st.info(AVISO_DATOS)
 
-a, b, c = st.columns([1, 3, 2])
-ano = a.selectbox("Año", sorted(datos["ano"].unique()), index=1)
-semanas = sorted(datos.loc[datos["ano"] == ano, "semana"].unique())
-semana = b.select_slider(
-    "Fecha del aviso",
-    options=semanas,
-    value=semanas[9],
-    format_func=lambda s: fecha(week_start_date(int(ano), int(s)) + timedelta(days=6)),
-)
+b, c = st.columns([3, 2])
+semanas = sorted({(int(a), int(s)) for a, s in zip(datos["ano"], datos["semana"], strict=True)})
+ano, semana = elegir_semana(semanas, b)
 departamento = c.selectbox("Departamento", ["Todos", *sorted(datos["departamento"].unique())])
 d, e = st.columns(2)
 solo_nuevos = d.toggle("Solo municipios que aún no están en brote", key="nuevos")
-revelar = e.toggle("Mostrar lo que pasó después", key="revelar")
+revelar = interruptor_revelar(e)
 
 corte = week_start_date(int(ano), int(semana)) + timedelta(days=6)  # sábado de esa semana
 st.caption(
@@ -108,10 +117,17 @@ x, y, z = st.columns(3)
 x.metric("Municipios evaluados", len(vista))
 y.metric("Con probabilidad de 50 % o más", int((vista["probabilidad"] >= 0.5).sum()))
 if revelar:
+    ok = aciertos(vista["probabilidad"], vista["brote"])
     z.metric(
         f"Aciertos en los {len(primeros)} primeros",
         f"{int(primeros['brote'].sum())} de {len(primeros)}",
         help="Cuántos de los marcados con más probabilidad sí tuvieron brote después.",
+    )
+    st.markdown(
+        f"**Esa semana** (aviso = 50 % o más, la misma regla que en la página por departamento): "
+        f"se cumplieron **{ok['avisos_cumplidos']} de {ok['avisos']}** avisos y se avisaron "
+        f"**{ok['brotes_avisados']} de {ok['brotes']}** brotes. Municipios acertados: "
+        f"**{ok['acertados']} de {ok['total']}**."
     )
 else:
     z.metric("Ya en brote esa semana", int(vista["en_brote_hoy"].sum()))
@@ -121,66 +137,73 @@ if revelar:  # el color pasa a mostrar si el aviso se cumplió
         RESULTADOS[(p >= AVISO, bool(brote))]
         for p, brote in zip(vista["probabilidad"], vista["brote"], strict=True)
     ]
-    colores = [rgb(color) for _, color in estados]
+    colores = [color for _, color in estados]
     despues = [texto for texto, _ in estados]
     claves = list(RESULTADOS.values())
 else:
     nivel = np.searchsorted([desde for desde, _, _ in NIVELES], vista["probabilidad"], "right") - 1
-    colores = [rgb(NIVELES[i][2]) for i in nivel]
+    colores = [NIVELES[i][2] for i in nivel]
     despues = [""] * len(vista)
     claves = [(texto, color) for _, texto, color in NIVELES]
 #: código -> (color, texto del cuadro emergente)
 pintura = {
     fila.cod: (
         color,
-        f"Probabilidad: {fila.probabilidad:.0%}\nCasos últimas 4 semanas: {fila.casos_ultimas_4}"
+        f"{fila.nombre.title()} ({fila.departamento.title()})\n"
+        f"Probabilidad: {fila.probabilidad:.0%}\n"
+        f"Casos últimas 4 semanas: {fila.casos_ultimas_4}"
         + (f"\nDespués: {texto}" if revelar else ""),
     )
     for fila, color, texto in zip(vista.itertuples(), colores, despues, strict=True)
 }
-gris = (rgb(SIN_DATO), "Sin evaluar o fuera del filtro")
-dibujo = []
-for forma in formas:
-    propiedades = forma["properties"]
-    if departamento != "Todos" and propiedades["departamento"] != departamento:
+geo = geometria_ligera(GEOMETRIA.stat().st_mtime)
+prefijo = None
+if departamento != "Todos":  # el departamento se reconoce por los dos primeros dígitos del código
+    prefijo = datos.loc[datos["departamento"] == departamento, "cod"].iloc[0][:2]
+nombres_mpio = leer_nombres(str(Paths().raw / "municipios" / "divipola.csv")).set_index("cod")
+vista_prob = dict(zip(vista["cod"], vista["probabilidad"], strict=True))
+piezas = []
+for municipio in geo["municipios"]:
+    cod = municipio["cod"]
+    if prefijo and cod[:2] != prefijo:
         continue
-    color, detalle = pintura.get(propiedades["cod"], gris)
-    datos_forma = {**propiedades, "color": [*color, 215], "detalle": detalle}
-    # repetidos arriba para que el cuadro emergente los encuentre en el objeto o en properties
-    dibujo.append({**forma, **datos_forma, "properties": datos_forma})
-
-capa = pdk.Layer(
-    "GeoJsonLayer",
-    {"type": "FeatureCollection", "features": dibujo},
-    get_fill_color="properties.color",
-    get_line_color=[255, 255, 255],
-    line_width_min_pixels=0.6,
-    stroked=True,
-    filled=True,
-    pickable=True,
-    auto_highlight=True,
-)
-
-if departamento == "Todos":
-    camara = pdk.ViewState(latitude=4.4, longitude=-72.9, zoom=4.7)
-else:
-    camara = pdk.ViewState(latitude=vista["lat"].mean(), longitude=vista["lon"].mean(), zoom=6.8)
-
-rotulos = leer_nombres(str(Paths().raw / "municipios" / "divipola.csv"))
-if departamento != "Todos":
-    rotulos = rotulos[rotulos["departamento"] == departamento]
+    nombre = str(nombres_mpio["texto"].get(cod, cod))
+    color, detalle = pintura.get(cod, (SIN_DATO, f"{nombre}\nSin evaluar o fuera del filtro"))
+    piezas.append(
+        {
+            "d": municipio["d"],
+            "c": color,
+            "t": detalle,
+            "n": nombre,
+            "x": municipio["x"],
+            "y": municipio["y"],
+            "o": float(vista_prob.get(cod, -1)),
+        }
+    )
 
 titulo = "Aviso (50 % o más) frente a lo que pasó" if revelar else "Probabilidad de brote"
-claves_mapa = leyenda([*claves, ("Sin evaluar", SIN_DATO)])
-st.markdown(f"**{titulo}:** {claves_mapa}", unsafe_allow_html=True)
-st.pydeck_chart(
-    pdk.Deck(
-        layers=[capa, *capas_nombres(rotulos)],
-        initial_view_state=camara,
-        map_style=pdk.map_styles.CARTO_LIGHT,  # fondo claro: se leen los tonos oscuros
-        tooltip={"text": "{nombre} ({departamento})\n{detalle}"},
+components.html(
+    mapa_html(
+        piezas,
+        [(color, texto) for texto, color in [*claves, ("Sin evaluar", SIN_DATO)]],
+        titulo=titulo,
+        explicacion=(
+            "Pasa el cursor sobre un municipio para ver su probabilidad y sus casos. "
+            + (
+                "Los colores comparan el aviso con lo que ocurrió en las 4 semanas siguientes."
+                if revelar
+                else "Elige un departamento arriba para acercarte y ver los nombres."
+            )
+        ),
+        badge=f"Municipal · aviso del {fecha(corte)} para las 4 semanas siguientes",
+        tipo="mun",
+        geo=geo,
+        zoom=prefijo is not None,
+        etiquetas=prefijo is not None,
+        alto=640,
     ),
-    height=620,
+    height=830,
+    scrolling=False,
 )
 st.caption(
     "En gris: municipios con menos de 20 casos en el último año o fuera del filtro. El gris no "
@@ -212,7 +235,8 @@ st.dataframe(
 
 st.subheader("Detalle de un municipio")
 nombres = dict(zip(vista["cod"], vista["nombre"] + " (" + vista["departamento"] + ")", strict=True))
-cod = st.selectbox("Municipio", list(nombres), format_func=nombres.get)
+etiqueta = st.selectbox("Municipio", list(nombres.values()), key="grafico_municipio")
+cod = {texto: c for c, texto in nombres.items()}[etiqueta]
 fila = vista[vista["cod"] == cod].iloc[0]
 probabilidad = fila["probabilidad"]
 if probabilidad >= 0.5:
@@ -235,16 +259,19 @@ historia = historia.set_index(
         name="Fecha del aviso",
     )
 )
+st.markdown(f"**Casos semanales y avisos: {nombres[cod]}**")
+st.altair_chart(
+    grafico_casos(
+        serie_municipio(cod), ano, semana, f"aviso: {probabilidad:.0%}",
+        color_texto(probabilidad), revelar,
+    ),  # fmt: skip
+    use_container_width=True,
+)
+st.caption(LEYENDA_CASOS)
+if not revelar:
+    st.caption(SIN_REVELAR)
 st.caption(f"{nombres[cod]} en {ano}: probabilidad que dio el modelo en cada fecha (%)")
 st.line_chart(historia["probabilidad"] * 100, height=200, color="#CD3939")
-st.caption("Casos de las 4 semanas siguientes frente al límite de lo esperado")
-st.line_chart(
-    historia[["casos_proximas_4", "limite"]].rename(
-        columns={"casos_proximas_4": "Casos", "limite": "Límite esperado"}
-    ),
-    height=200,
-    color=["#075E59", "#8A9693"],
-)
 
 with st.expander("Qué tan bien funciona y dónde falla"):
     prueba = {fila["modelo"]: fila for fila in metricas["prueba_2023_2024"]}

@@ -30,32 +30,40 @@ Cifras de `python -m dengue_ruta.models.brote`; tabla completa en
 esperado. La regla "sigue en brote" imita usar ese dato como aviso (con nuestra definición, no
 con la del INS): 43 de 50 y 14 de 50 en brotes nuevos, frente a 48 y 21 del modelo.
 
-## Aviso actual por departamento
+## Alerta por departamento (suma de municipios)
 
-Cifras de `python -m dengue_ruta.models.actual`; tabla completa en
-[informe_actual.md](../data/gold/actual/informe_actual.md). Solo usa lo que entrega el boletín:
-los casos de los dos últimos periodos de 4 semanas.
+Cifras de `python -m dengue_ruta.models.departamento`; tabla completa en
+[informe_departamento.md](../data/gold/departamento/informe_departamento.md).
 
-| Alternativa | Precisión promedio | Avisos cumplidos | Brotes detectados |
-| --- | ---: | ---: | ---: |
-| Sigue en brote | 0,953 | 90 % | 89 % |
-| Cerca del límite | 0,971 | 92 % | 92 % |
-| Regresión logística | 0,975 | 94 % | 91 % |
-| **Bosque aleatorio** | **0,981** | **94 %** | **91 %** |
-| Boosting | 0,981 | 93 % | 91 % |
+- **Misma fuente y misma regla que por municipio.** Los casos de cada departamento son la suma de
+  los de sus municipios; los distritos cuentan dentro de su departamento y Bogotá D.C. va aparte.
+  El canal endémico, la regla de brote y las variables son las de `datos/municipios.py`.
+- **Mismo modelo.** Se usa el tipo que eligió el protocolo municipal (bosque aleatorio), sin
+  volver a elegir. Entrenado con 2012-2022 y probado con 2023-2024.
+- Prueba 2023-2024, 32 territorios, brote en 42 % de las filas. Un aviso es probabilidad de 50 % o
+  más; las reglas simples avisan si ya superan su referencia.
 
-- **La ventaja es muy pequeña.** Hubo brote en 63 % de la prueba y la regla simple ya acierta.
-- La regla simple detecta un poco más; el modelo se equivoca un poco menos al avisar.
-- Entre 50 y 75 % se queda corto: hubo brote 77 % de las veces.
-- **Definición de lo esperado.** Se descarta el año más alto de los cinco. Se decidió al ver que
-  la situación de la semana 46 coincidía con el INS en 32 de 37 territorios (25 sin descartar), y
-  se repitió toda la prueba. Siguen distintos Antioquia, Norte de Santander, Valle del Cauca,
-  Tolima y Putumayo.
+| Alternativa | Precisión promedio | AUC | Avisos cumplidos | Brotes avisados |
+| --- | ---: | ---: | ---: | ---: |
+| Sigue en brote | 0,936 | 0,949 | 87 % | 85 % |
+| Cerca del límite | 0,947 | 0,960 | 87 % | 87 % |
+| **Bosque aleatorio** | **0,960** | **0,968** | **92 %** | **83 %** |
+
+- El bosque acierta más en sus avisos, pero avisa algo menos brotes que la regla «cerca del
+  límite». En brotes nuevos la diferencia es mayor (precisión promedio 0,59 frente a 0,54).
+- Con la misma vara (aviso desde 50 %), los municipios logran 84 % de avisos cumplidos y 75 % de
+  brotes avisados.
+- Entre 50 y 75 % se queda corto: hubo brote 76 % de las veces.
+
+**Boletín INS 2026 (`models/actual.py`).** Antes alimentaba la página por departamento con otra
+definición de lo esperado. Ya no se usa en los mapas; queda como contraste en
+[informe_actual.md](../data/gold/actual/informe_actual.md).
 
 ## Preguntas probables sobre la alerta
 
-**¿Predice el presente?** Por departamento sí, hasta el 19 de diciembre de 2026. Por municipio
-no: los datos abiertos llegan a 2024.
+**¿Predice el presente?** No. Los datos abiertos por municipio llegan a 2024, y los mapas usan
+la misma fuente en los dos niveles. Con datos de 2025-2026 por municipio, el mismo código daría
+el aviso actual.
 
 **¿Por qué no usan clima?** Todavía no está incluido. En el pronóstico de Cali no ayudó, y no
 lo hemos probado en esta alerta.

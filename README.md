@@ -2,7 +2,10 @@
 
 Hackathon Loka × WIE ICESI 2026. **Alerta temprana de brotes de dengue en Colombia**: ayuda a una
 secretaría de salud a decidir dónde actuar primero, estimando qué territorios superarán lo
-esperado en las próximas 4 semanas.
+esperado en las 4 semanas siguientes a una fecha.
+
+> Los mapas usan datos de **2023 y 2024**. Los datos abiertos de SIVIGILA (datos.gov.co) no
+> tienen casos por municipio de 2025 ni de 2026, así que la app no muestra la situación de hoy.
 
 > Prototipo de hackathon. No es un sistema oficial de vigilancia ni un dispositivo médico.
 
@@ -12,13 +15,24 @@ La app tiene un inicio que explica qué es y lleva a cada tipo de usuario:
 
 | Página | Para quién | Qué muestra |
 | --- | --- | --- |
-| **Riesgo en mi zona** | Personas | Mapa por **departamento y distrito** con ficha: probabilidad de las próximas 4 semanas, sus municipios en el último aviso municipal y qué hacer en casa |
-| **Próximas 4 semanas** | Secretarías de salud e IPS | Probabilidad de brote por **departamento y distrito** (37) para las 4 semanas siguientes al último boletín del INS usado (22 nov a 19 dic de 2026) |
-| **Historial por municipio** | Secretarías de salud e IPS | Probabilidad por **municipio** en 2023 y 2024, y lo que pasó después |
+| **Riesgo en mi zona** | Personas | Mapa por **departamento** con ficha: probabilidad de brote, sus distritos y municipios en la misma semana, y la guía del folleto "Dengue bajo control" (qué hacer según el color, la casa, síntomas, señales de alarma y dónde consultar) |
+| **Por departamento** | Secretarías de salud e IPS | Probabilidad de brote por **departamento** (32) en la semana elegida y, si se pide, lo que pasó después y los aciertos en los dos niveles |
+| **Por municipio** | Secretarías de salud e IPS | Probabilidad por **municipio** en la misma semana, y lo que pasó después |
+
+Las tres páginas comparten la semana elegida (de 2023 o 2024; empieza en la última con
+resultado conocido, el aviso del 30 nov 2024) y el interruptor «Mostrar lo que pasó después».
+
+**Misma fuente y misma regla en los dos niveles.** Los casos de cada departamento son la suma
+de los de sus municipios; los distritos (Barranquilla, Cartagena, Santa Marta, Cali y
+Buenaventura) cuentan dentro de su departamento y Bogotá D.C. va aparte. El canal endémico, la
+regla de brote, las variables y el tipo de modelo son los mismos para departamentos y
+municipios (`src/dengue_ruta/models/departamento.py`). Así el mapa departamental no puede
+contradecir al municipal por usar otros datos, y se puede comparar qué tan bien acierta cada
+nivel.
 
 ## Acceso del personal de salud
 
-Las páginas **Próximas 4 semanas** e **Historial por municipio** solo aparecen para personas con
+Las páginas **Por departamento** y **Por municipio** solo aparecen para personas con
 cuenta. «Riesgo en mi zona» y el inicio son públicos. Cada cuenta la crea quien administra la
 app, **después de consultar a la persona en el [ReTHUS](https://www.sispro.gov.co/central-prestadores-de-servicios/Pages/ReTHUS-Registro-de-Talento-Humano-en-Salud.aspx)**
 (consulta pública y gratuita del Ministerio de Salud):
@@ -53,10 +67,70 @@ tuvieron brote en las 4 semanas siguientes:
 
 2023 y 2024 fueron años de mucho dengue: en un año tranquilo habrá menos aciertos.
 
-**Por departamento** (página Hoy) la ventaja es muy pequeña: se cumple el 94 % de los avisos,
-frente a 92 % de la regla simple, y detecta 91 % de los brotes frente a 92 %.
+**Los dos niveles con la misma vara** (prueba 2023-2024, aviso = probabilidad de 50 % o más):
+
+| Nivel | Avisos que se cumplieron | Brotes que tuvieron aviso | Precisión promedio |
+| --- | ---: | ---: | ---: |
+| Departamento (32) | 92 % | 83 % | 0,96 |
+| Municipio (729) | 84 % | 75 % | 0,90 |
+
+Por departamento, la regla simple «ya está cerca del límite» logra 87 % y 87 %: el modelo
+acierta más en sus avisos pero avisa menos brotes. Detalle en
+`data/gold/departamento/informe_departamento.md`.
 
 Comparación completa y dónde falla cada alternativa: [docs/modelos.md](docs/modelos.md).
+
+## Por qué aprendizaje automático y no una regla simple
+
+Una secretaría de salud podría avisar con una regla: «el municipio que está en brote sigue en
+brote» o «el que ya está cerca de su límite tendrá brote». Las comparamos con el modelo en los
+mismos años de prueba (2023-2024), que el modelo no vio al entrenar. Cifras de
+`data/gold/brote/informe_brote.md` y `data/gold/departamento/informe_departamento.md`.
+
+**Por municipio** (729 municipios):
+
+| Alternativa | Precisión promedio | AUC | Aciertos en los 50 primeros | Precisión promedio en brotes nuevos |
+| --- | ---: | ---: | ---: | ---: |
+| Sigue en brote | 0,800 | 0,874 | 86 % | 0,238 |
+| Cerca del límite | 0,815 | 0,891 | 86 % | 0,297 |
+| **Bosque aleatorio** | **0,900** | **0,931** | **96 %** | **0,479** |
+
+- La mejora en precisión promedio frente a «sigue en brote» está entre 0,079 y 0,128 (intervalo
+  de confianza del 95 %, remuestreando bloques de semanas), y frente a «cerca del límite», entre
+  0,065 y 0,113. En brotes nuevos, donde las reglas casi no ayudan, la mejora es mayor: entre
+  0,211 y 0,264, y entre 0,148 y 0,206.
+- La probabilidad es creíble: cuando el modelo dice 50-75 %, hubo brote en el 67 % de los casos;
+  cuando dice 75-100 %, en el 95 %; cuando dice menos de 10 %, en el 2 %. Brier 0,103 frente a
+  0,267 si se usa siempre la frecuencia histórica.
+
+**Por departamento** (32), con avisos desde 50 %:
+
+| Alternativa | Precisión promedio | AUC | Avisos cumplidos | Brotes avisados |
+| --- | ---: | ---: | ---: | ---: |
+| Sigue en brote | 0,936 | 0,949 | 87 % | 85 % |
+| Cerca del límite | 0,947 | 0,960 | 87 % | 87 % |
+| **Bosque aleatorio** | **0,960** | **0,968** | **92 %** | **83 %** |
+
+Aquí la ventaja es pequeña: con departamentos grandes, la regla simple ya acierta mucho. El
+modelo se equivoca menos al avisar, pero avisa algo menos brotes. Su calibración también es
+razonable, aunque entre 50 y 75 % se queda corto (hubo brote el 76 % de las veces).
+
+El valor del modelo está sobre todo en los municipios y en los brotes que empiezan, que es donde
+una secretaría necesita anticiparse. 2023 y 2024 fueron años de mucho dengue; en un año tranquilo
+todas las alternativas acertarán menos.
+
+## De los datos crudos a la app
+
+| Paso | Qué se hace | Código | Resultado |
+| --- | --- | --- | --- |
+| Fuente | Casos semanales de dengue (210) y dengue grave (220) por municipio, SIVIGILA en datos.gov.co, 2007-2024; DIVIPOLA; contornos geoBoundaries | `extract/sivigila_municipios.py`, `extract/limites.py` | `data/raw/municipios/`, `data/raw/mapa/` (cada archivo con su `.fuente.json`) |
+| Limpieza | Se suman los dos eventos; 2022 sale del histórico y 2023-2024 del reciente (en 2022 los dos suman lo mismo: `cruce_2022.json`); semana sin registro = 0; se descartan códigos sin municipio en DIVIPOLA (11.413 casos); falla si hay duplicados | `datos/municipios.py` (lista `DECISIONES`) | Tabla municipio × semana |
+| Integración | Canal endémico (5 años anteriores), regla de brote y variables; departamentos = suma de sus municipios con la misma regla; contornos cruzados con DIVIPOLA por nombre y ubicación (1.121 de 1.122) | `datos/municipios.py`, `models/departamento.py`, `datos/mapa.py`, `datos/mapa_ligero.py` | `brote/municipio_semana.csv.gz`, contornos |
+| Modelo y tabla final | Bosque aleatorio entrenado 2012-2022, probado 2023-2024, en los dos niveles | `models/brote.py`, `models/departamento.py` | `data/gold/brote/`, `data/gold/departamento/`, `data/gold/mapa/` con sus informes `.md` |
+| App | Lee solo `data/gold/`; no descarga ni entrena | `app/` | Las tres páginas de mapa |
+
+Comando: `dengue-ruta alerta` (con `--descargar` vuelve a bajar las fuentes). Columnas de cada
+tabla: [docs/diccionario_de_datos.md](docs/diccionario_de_datos.md).
 
 ## Instalación y ejecución
 
@@ -124,15 +198,28 @@ sobrescriben archivos de `data/`.
 
 ### Reconstruir la alerta de brotes
 
+Un solo comando hace todos los pasos en orden (unos 3 minutos):
+
 ```powershell
-python -m dengue_ruta.extract.sivigila_municipios   # casos 2007-2024 y coordenadas
-python -m dengue_ruta.models.brote                  # municipios: entrena y compara (unos 2 min)
-python -m dengue_ruta.extract.limites               # contornos municipales
-python -m dengue_ruta.datos.mapa                    # cruza contornos con códigos DIVIPOLA
-python -m dengue_ruta.models.actual                 # departamentos: aviso actual
+pip install -e .[mapa]              # opcional: shapely, para regenerar los contornos ligeros
+dengue-ruta alerta                  # con los datos que ya están en data/raw/
+dengue-ruta alerta --descargar      # vuelve a bajar casos, DIVIPOLA y contornos
 ```
 
-El último paso usa `data/raw/boletin/boletin_2026_se47_tabla13.csv`, que ya está en el
+Sin shapely, el paso de contornos ligeros se omite y queda el archivo actual. Los pasos, por si
+se quieren correr uno a uno:
+
+```powershell
+python -m dengue_ruta.extract.sivigila_municipios   # casos 2007-2024, coordenadas y cruce_2022.json
+python -m dengue_ruta.extract.limites               # contornos municipales
+python -m dengue_ruta.models.brote                  # municipios: entrena y compara (unos 2 min)
+python -m dengue_ruta.datos.mapa                    # cruza contornos con códigos DIVIPOLA
+python -m dengue_ruta.datos.mapa_ligero             # contornos del mapa (necesita shapely)
+python -m dengue_ruta.models.departamento           # departamentos: suma de municipios, misma regla
+python -m dengue_ruta.models.actual                 # opcional: contraste con el boletín INS 2026
+```
+
+`models.actual` ya no alimenta ningún mapa; queda como contraste con el boletín. Usa `data/raw/boletin/boletin_2026_se47_tabla13.csv`, que ya está en el
 repositorio. Para volver a extraerlo, descargue el boletín de la semana 47 del INS y ejecute
 `python -m dengue_ruta.extract.boletin RUTA_DEL_PDF` (necesita `pdftotext`, incluido en Git
 para Windows).
@@ -153,18 +240,18 @@ dengue-ruta clinical                       # Modelo A: clasificador de dengue (n
 ## Estructura
 
 ```text
-app/                  Web (Streamlit): inicio, ingreso, riesgo en mi zona, próximas 4 semanas, historial
+app/                  Web (Streamlit): inicio, ingreso, riesgo en mi zona, por departamento, por municipio
 .streamlit/           Tema de la app (colores y letras)
 src/dengue_ruta/
   extract/            Descargas: casos por municipio, contornos, boletín, clima, cohorte
   datos/              Limpieza y variables: municipios, mapa, casos, clima, clinica, dengue
-  models/             brote.py (municipios) · actual.py (departamentos) · forecast.py · clinical.py
+  models/             brote.py (municipios) · departamento.py (suma de municipios) · actual.py (boletín, contraste) · forecast.py · clinical.py
   vista_mapa.py       Colores, nombres y contornos de las páginas de mapa
   acceso.py, sesion.py Cuentas del personal de salud y su sesión en la app
   triage.py, store.py Reglas de orientación y preavisos
 sql/                  Transformaciones de las vistas Paciente e IPS
 data/raw/             Fuentes descargadas + *.fuente.json (procedencia)
-data/gold/            brote/ · actual/ y las tablas, métricas y reportes de lo demás
+data/gold/            brote/ · departamento/ · actual/ y las tablas, métricas y reportes de lo demás
 tests/                Chequeos de datos, modelos y páginas
 ```
 
@@ -173,7 +260,7 @@ tests/                Chequeos de datos, modelos y páginas
 | Fuente | Uso |
 | --- | --- |
 | SIVIGILA (INS), datos.gov.co `4hyg-wa9d` y `wns8-p38i` | Casos semanales de dengue por municipio, 2007-2024 |
-| Boletín Epidemiológico Semanal 47 de 2026 (INS), tabla 13 | Casos recientes por departamento |
+| Boletín Epidemiológico Semanal 47 de 2026 (INS), tabla 13 | Solo contraste (`models.actual`); no alimenta los mapas |
 | DIVIPOLA (DANE), datos.gov.co `gdxc-w37w` | Códigos, nombres y coordenadas |
 | geoBoundaries ADM2 (límites DANE 2020, CC BY 4.0) | Contornos municipales |
 | IDEAM y ERA5 por Open-Meteo | Clima del pronóstico de Cali |
@@ -184,11 +271,10 @@ Enlaces, citas y condiciones de uso: [docs/fuentes.md](docs/fuentes.md).
 ## Límites
 
 - La alerta no usa clima ni población.
-- No hay datos de casos de 2025, y las cifras de 2026 son preliminares.
-- La página Hoy es por departamento: no dice qué municipios dentro de él están en riesgo.
+- Los datos abiertos por municipio llegan hasta 2024: la app no muestra la situación de hoy.
+- Un departamento en rojo no significa que todos sus municipios lo estén.
 - Los municipios con menos de 20 casos en el último año no se evalúan (gris en el mapa).
 - Las acciones sugeridas las redactó el equipo; no son un protocolo oficial.
-- Todavía no se ha comprobado lo que ocurra después del 21 de noviembre de 2026.
 
 ## Documentos
 
