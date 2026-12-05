@@ -1,11 +1,13 @@
-# DengueRuta · the-predict-lopers
+<p align="center"><img src="assets/logo_geovital.png" alt="Logo de GeoVital" width="140"></p>
+
+# GeoVital · the-predict-lopers
 
 Hackathon Loka × WIE ICESI 2026. **Alerta temprana de brotes de dengue en Colombia**: ayuda a una
 secretaría de salud a decidir dónde actuar primero, estimando qué territorios superarán lo
 esperado en las 4 semanas siguientes a una fecha.
 
 > Los mapas usan datos de **2023 y 2024**. Los datos abiertos de SIVIGILA (datos.gov.co) no
-> tienen casos por municipio de 2025 ni de 2026, así que la app no muestra la situación de hoy.
+> tienen casos por municipio de 2025 ni de 2026, así que la página web no muestra la situación de hoy.
 
 > Prototipo de hackathon. No es un sistema oficial de vigilancia ni un dispositivo médico.
 
@@ -13,7 +15,7 @@ esperado en las 4 semanas siguientes a una fecha.
 
 > **En 30 segundos.** En 2024 Colombia tuvo casi cinco veces más casos de dengue que en 2022. Hoy
 > una secretaría de salud se entera de un brote cuando ya empezó, porque el canal endémico solo
-> dice si un lugar ya pasó su límite. DengueRuta estima qué municipios y departamentos lo van a
+> dice si un lugar ya pasó su límite. GeoVital estima qué municipios y departamentos lo van a
 > superar en las 4 semanas siguientes, para actuar antes. Probado con 2023 y 2024, acierta más
 > que el canal, sobre todo en los municipios que todavía están tranquilos.
 
@@ -75,11 +77,11 @@ y mostrarlo de forma que una secretaría sepa por dónde empezar?**
 
 ## Qué hace
 
-La app tiene un inicio que explica qué es y lleva a cada tipo de usuario:
+La página web tiene un inicio que explica qué es y lleva a cada tipo de usuario:
 
 | Página | Para quién | Qué muestra |
 | --- | --- | --- |
-| **Riesgo en mi zona** | Personas | Mapa por **departamento** con ficha: probabilidad de brote, sus distritos y municipios en la misma semana, y la guía del folleto "Dengue bajo control" (qué hacer según el color, la casa, síntomas, señales de alarma y dónde consultar) |
+| **Riesgo en mi zona** | Personas | Mapa por **departamento** con ficha: probabilidad de brote, sus distritos y municipios en la misma semana, y el folleto interactivo "Dengue bajo control" del equipo, hecho en Canva (qué hacer, la casa, síntomas, señales de alarma y dónde consultar; [abrirlo aparte](https://kangaroo-5sbwv4.my.canva.site/)) |
 | **Por departamento** | Secretarías de salud e IPS | Probabilidad de brote por **departamento** (32) en la semana elegida y, si se pide, lo que pasó después y los aciertos en los dos niveles |
 | **Por municipio** | Secretarías de salud e IPS | Probabilidad por **municipio** en la misma semana, y lo que pasó después |
 
@@ -105,7 +107,7 @@ Todo está en Python y se puede repetir desde cero con un comando.
 | Modelos | Compara reglas simples, regresión logística, bosque aleatorio y boosting con un protocolo fijado antes de la prueba; el mismo modelo para municipios y departamentos | `src/dengue_ruta/models/brote.py`, `models/departamento.py` |
 | Mapa | Simplifica los contornos en un archivo liviano, con San Andrés y Providencia en un recuadro | `src/dengue_ruta/datos/mapa_ligero.py` |
 | Un comando | `dengue-ruta alerta [--descargar]` rehace todo en orden | `src/dengue_ruta/cli.py` |
-| App | Streamlit: inicio, «Riesgo en mi zona» (mapa con ficha y guía de cuidado), páginas por departamento y por municipio con la semana elegida, lo que pasó después y el gráfico de casos y avisos | `app/` |
+| Página web | Streamlit: inicio, «Riesgo en mi zona» (mapa con ficha y folleto de cuidado), páginas por departamento y por municipio con la semana elegida, lo que pasó después y el gráfico de casos y avisos | `app/` |
 | Acceso | Cuentas del personal de salud con código de un solo uso mostrado una vez; en disco solo queda su resumen (PBKDF2 con sal) | `src/dengue_ruta/acceso.py` |
 | Pruebas | Sumas, misma regla en los dos niveles, que el gráfico marque brote igual que el modelo, que las variables solo usen el pasado y que las páginas carguen | `tests/` (pytest) |
 
@@ -113,7 +115,7 @@ Todo está en Python y se puede repetir desde cero con un comando.
 
 Las páginas **Por departamento** y **Por municipio** solo aparecen para personas con
 cuenta. «Riesgo en mi zona» y el inicio son públicos. Cada cuenta la crea quien administra la
-app, **después de consultar a la persona en el [ReTHUS](https://www.sispro.gov.co/central-prestadores-de-servicios/Pages/ReTHUS-Registro-de-Talento-Humano-en-Salud.aspx)**
+página web, **después de consultar a la persona en el [ReTHUS](https://www.sispro.gov.co/central-prestadores-de-servicios/Pages/ReTHUS-Registro-de-Talento-Humano-en-Salud.aspx)**
 (consulta pública y gratuita del Ministerio de Salud):
 
 ```powershell
@@ -126,8 +128,8 @@ El comando muestra un código una sola vez; la persona entra con su documento y 
 5 intentos fallidos la cuenta se bloquea 15 minutos. Las cuentas quedan en
 `data/acceso/personal_salud.json` (no se sube al repositorio).
 
-Límites: la consulta al ReTHUS la hace una persona, no la app (no hay una consulta oficial
-automática abierta). La sesión se cierra al recargar la página. Para publicar la app en
+Límites: la consulta al ReTHUS la hace una persona, no la página web (no hay una consulta oficial
+automática abierta). La sesión se cierra al recargar la página. Para publicar la página web en
 internet hace falta HTTPS y un ingreso con proveedor de identidad (`st.login`).
 
 **Brote** significa aquí: los casos de 4 semanas superan lo esperado para ese territorio según
@@ -229,7 +231,7 @@ El valor del modelo está sobre todo en los municipios y en los brotes que empie
 una secretaría necesita anticiparse. 2023 y 2024 fueron años de mucho dengue; en un año tranquilo
 todas las alternativas acertarán menos.
 
-## De los datos crudos a la app
+## De los datos crudos a la página web
 
 | Paso | Qué se hace | Código | Resultado |
 | --- | --- | --- | --- |
@@ -259,8 +261,8 @@ inválidas; 1.622.450 casos en la tabla final, de 1.078 municipios y 939 semanas
 | Mapiripana (Guainía) venía sin código y dejaba un hueco en el mapa | Se le asigna su código (94663) al armar el mapa |
 | Nuevo Belén de Bajirá (Chocó) no tiene contorno en la fuente | Aparece en las tablas; el mapa lo indica en su nota |
 | San Andrés y Providencia quedan lejos y casi no se ven | Van en un recuadro ampliado; una prueba verifica que no tape el continente |
-| Los contornos completos pesan demasiado para la app | Se simplifican con shapely en un archivo liviano (`mapa_ligero.json`) |
-| Los datos abiertos por municipio llegan solo hasta 2024 | La app trabaja con 2023 y 2024 y lo dice en cada mapa; no muestra la situación de hoy |
+| Los contornos completos pesan demasiado para la página web | Se simplifican con shapely en un archivo liviano (`mapa_ligero.json`) |
+| Los datos abiertos por municipio llegan solo hasta 2024 | La página web trabaja con 2023 y 2024 y lo dice en cada mapa; no muestra la situación de hoy |
 | Municipios con muy pocos casos dan brotes por azar | Solo se evalúan los que tienen 20 o más casos en el último año |
 
 ## Instalación y ejecución
@@ -355,7 +357,7 @@ repositorio. Para volver a extraerlo, descargue el boletín de la semana 47 del 
 `python -m dengue_ruta.extract.boletin RUTA_DEL_PDF` (necesita `pdftotext`, incluido en Git
 para Windows).
 
-### Reconstruir los datos clínicos y el pronóstico de Cali (no se usan en la app)
+### Reconstruir los datos clínicos y el pronóstico de Cali (no se usan en la página web)
 
 El archivo de Brasil (136 MB) no está en el repositorio. Sin él, `dengue-ruta run` omite el paso
 `dengue`; el Modelo A se entrena igual con la tabla ya construida
@@ -365,20 +367,20 @@ El archivo de Brasil (136 MB) no está en el repositorio. Sin él, `dengue-ruta 
 dengue-ruta download sivigila era5 ideam cohort   # IDEAM tarda varios minutos
 dengue-ruta run                            # todo; o: run casos | clima | clinica | dengue | union
 dengue-ruta forecast                       # Modelo B: pronóstico semanal de Cali
-dengue-ruta clinical                       # Modelo A: clasificador de dengue (no se usa en la app)
+dengue-ruta clinical                       # Modelo A: clasificador de dengue (no se usa en la página web)
 ```
 
 ## Estructura
 
 ```text
 app/                  Web (Streamlit): inicio, ingreso, riesgo en mi zona, por departamento, por municipio
-.streamlit/           Tema de la app (colores y letras)
+.streamlit/           Tema de la página web (colores y letras)
 src/dengue_ruta/
   extract/            Descargas: casos por municipio, contornos, boletín, clima, cohorte
   datos/              Limpieza y variables: municipios, mapa, casos, clima, clinica, dengue
   models/             brote.py (municipios) · departamento.py (suma de municipios) · actual.py (boletín, contraste) · forecast.py · clinical.py
   vista_mapa.py       Colores, nombres y contornos de las páginas de mapa
-  acceso.py, sesion.py Cuentas del personal de salud y su sesión en la app
+  acceso.py, sesion.py Cuentas del personal de salud y su sesión en la página web
   triage.py, store.py Reglas de orientación y preavisos
 sql/                  Transformaciones de las vistas Paciente e IPS
 data/raw/             Fuentes descargadas + *.fuente.json (procedencia)
@@ -401,7 +403,8 @@ Enlaces, citas y condiciones de uso: [docs/fuentes.md](docs/fuentes.md).
 
 ## Aprendizajes y rutas que descartamos
 
-DengueRuta no empezó como una alerta de brotes.
+GeoVital no empezó como una alerta de brotes. Durante el hackathon se llamó DengueRuta; el
+código conserva ese nombre (paquete `dengue_ruta`, comando `dengue-ruta`).
 
 **La primera idea: un filtro antes del centro de salud.** Muchas personas van a urgencias por
 falta de información con algo que no es grave y que se maneja con reposo, y eso congestiona los
@@ -435,7 +438,7 @@ Por eso pasamos al plan B. La alerta de brotes ya estaba en la idea original, pe
 complemento de las encuestas. Con los casos semanales de SIVIGILA por municipio (2007-2024) se
 podía hacer con datos reales y confiables, así que se volvió el centro del proyecto. Las páginas
 Paciente e IPS se retiraron. De la primera
-idea queda lo que sí es confiable para las personas: la guía de cuidado y las señales de alarma
+idea queda lo que sí es confiable para las personas: el folleto de cuidado y las señales de alarma
 en «Riesgo en mi zona».
 
 **Lo que aprendimos**
@@ -458,7 +461,7 @@ en «Riesgo en mi zona».
 ## Límites
 
 - La alerta no usa clima ni población.
-- Los datos abiertos por municipio llegan hasta 2024: la app no muestra la situación de hoy.
+- Los datos abiertos por municipio llegan hasta 2024: la página web no muestra la situación de hoy.
 - Un departamento en rojo no significa que todos sus municipios lo estén.
 - Los municipios con menos de 20 casos en el último año no se evalúan (gris en el mapa).
 - Las acciones sugeridas las redactó el equipo; no son un protocolo oficial.
@@ -471,6 +474,9 @@ en «Riesgo en mi zona».
 [Reparto del trabajo](docs/plan_equipo.md)
 
 ## Créditos
+
+El folleto «Dengue bajo control» lo diseñaron en Canva Valeria Calvache Ramirez y David Santiago
+Galvez Muñoz, del equipo.
 
 La estructura toma como guía
 [davidvanegas2/dengue-pipeline](https://github.com/davidvanegas2/dengue-pipeline) (MIT).

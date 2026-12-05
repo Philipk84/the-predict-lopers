@@ -50,9 +50,9 @@ flowchart LR
 
 ## Decisiones
 
-- **DuckDB para análisis, SQLite para la app.** DuckDB transforma los datos con SQL; SQLite
-  guarda los preavisos que escribe la web. La app no abre la bodega.
-- **La app lee archivos de `data/gold/`.** No entrena ni descarga nada al arrancar.
+- **DuckDB para análisis, SQLite para la página web.** DuckDB transforma los datos con SQL; SQLite
+  guarda los preavisos que escribe la web. La página web no abre la bodega.
+- **La página web lee archivos de `data/gold/`.** No entrena ni descarga nada al arrancar.
 - **ERA5 para el modelo, IDEAM como complemento.** IDEAM es la fuente que sugiere el reto,
   pero sus estaciones automáticas de Cali tienen huecos largos (en 2023 solo 12 de 52 semanas
   tienen lluvia). La cobertura por año queda en `calidad_clima.md`.

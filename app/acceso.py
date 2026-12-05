@@ -47,7 +47,7 @@ if enviar:
 
 with st.expander("No tengo cuenta"):
     st.markdown(
-        "- Pide la cuenta a quien administra DengueRuta en tu institución. Necesita tu nombre, "
+        "- Pide la cuenta a quien administra GeoVital en tu institución. Necesita tu nombre, "
         "documento, institución y profesión.\n"
         f"- Antes de crearla comprobará tu registro en el [ReTHUS]({RETHUS}), que es una "
         "consulta pública y gratuita.\n"

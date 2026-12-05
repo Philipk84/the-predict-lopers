@@ -61,7 +61,6 @@ path:focus-visible{outline:none;stroke:var(--ama)}
 <div class="card" id="dep"></div>
 </div>
 <div class="card" id="muni"></div>
-__GUIA__
 </div>
 <div class="tip" id="tip"></div>
 <script id="datos" type="application/json">__DATOS__</script>
@@ -150,11 +149,7 @@ function mostrar(e,texto){
   tip.textContent=texto;tip.style.display='block';
   tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-6)+'px';tip.style.top=(e.clientY+14)+'px';
 }
-function guia(){
-  const t=T[sel],L=nivel(t.p);
-  if(window.guiaNivel)guiaNivel(t.p==null?'sin':L.k,t.nombre,t.p==null?'sin nivel calculado':'probabilidad '+L.t.toLowerCase()+' ('+pct(t.p)+')');
-}
-function pintar(){mapa();ficha();municipios();guia()}
+function pintar(){mapa();ficha();municipios()}
 const m=$('mapa');
 m.addEventListener('mousemove',e=>{const id=e.target.dataset&&e.target.dataset.id;const t=id&&T[id];mostrar(e,t?t.nombre+' · '+pct(t.p):null)});
 m.addEventListener('mouseleave',()=>mostrar(null,null));

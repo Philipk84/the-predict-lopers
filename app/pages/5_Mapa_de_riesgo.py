@@ -18,9 +18,10 @@ from dengue_ruta.vista_mapa import fecha
 from dengue_ruta.weeks import week_start_date
 
 PLANTILLA = Path(__file__).resolve().parents[1] / "mapa_ficha.html"
-GUIA = Path(__file__).resolve().parents[1] / "guia_dengue.html"
 INICIAL = "Valle del Cauca"
-ALTO = 3900  # mapa, ficha, municipios y guía en un solo bloque
+FOLLETO_EMBED = "https://www.canva.com/design/DAHc1AKDkZQ/Di3c481lUcwLVONuEO1SSA/view?embed"
+FOLLETO_SITIO = "https://kangaroo-5sbwv4.my.canva.site/"
+ALTO = 1900  # mapa, ficha y municipios en un solo bloque
 
 st.title("Riesgo de dengue en tu zona")
 
@@ -109,16 +110,13 @@ def preparar(
             "de dengue."
         ),
     }
-    pagina = PLANTILLA.read_text(encoding="utf-8").replace(
-        "__GUIA__", GUIA.read_text(encoding="utf-8")
-    )
-    return pagina.replace(
+    return PLANTILLA.read_text(encoding="utf-8").replace(
         "__DATOS__", json.dumps(datos, ensure_ascii=False).replace("</", "<\\/")
     )
 
 
 dep, mun, geo, nombres = cargar(
-    tuple(ruta.stat().st_mtime for ruta in (*archivos.values(), PLANTILLA, GUIA))
+    tuple(ruta.stat().st_mtime for ruta in (*archivos.values(), PLANTILLA))
 )
 st.info(vista.AVISO_DATOS)
 a, b = st.columns([3, 2])
@@ -146,6 +144,22 @@ st.caption(
     "Contornos: geoBoundaries (DANE, 2020), CC BY 4.0. San Andrés y Providencia van en el recuadro "
     "de abajo a la izquierda, ampliadas y fuera de escala."
 )
+
+st.subheader("Folleto «Dengue bajo control»")
+components.html(  # diseño cuadrado de Canva: ancho completo hasta 720 px de alto
+    f"""<div style="width:min(100%,720px);aspect-ratio:1/1;margin:4px auto 12px;
+    border-radius:8px;overflow:hidden;box-shadow:0 2px 8px 0 rgba(63,69,81,.16)">
+    <iframe loading="lazy" src="{FOLLETO_EMBED}" title="Folleto Dengue bajo control"
+    style="width:100%;height:100%;border:none" allowfullscreen allow="fullscreen"></iframe>
+    </div>""",
+    height=740,
+)
+st.link_button(
+    "Abrir el folleto interactivo en otra pestaña",
+    FOLLETO_SITIO,
+    icon=":material/open_in_new:",
+)
+st.caption("Folleto diseñado por Valeria Calvache Ramirez y David Santiago Galvez Muñoz, del equipo, en Canva.")
 
 st.error(
     "**Ve a urgencias** si alguien con fiebre tiene dolor fuerte en el abdomen, vómito que no "

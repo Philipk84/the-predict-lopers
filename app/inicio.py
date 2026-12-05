@@ -1,4 +1,4 @@
-"""Inicio: qué es DengueRuta, para quién es y cómo funciona."""
+"""Inicio: qué es GeoVital, para quién es y cómo funciona."""
 
 import sys
 from pathlib import Path
@@ -9,7 +9,9 @@ import streamlit as st
 
 from dengue_ruta import sesion
 
-st.title("DengueRuta")
+logo, titulo = st.columns([1, 9], vertical_alignment="center")
+logo.image(str(Path(__file__).resolve().parents[1] / "assets" / "logo_geovital.png"), width=72)
+titulo.title("GeoVital")
 st.markdown(
     "Estimamos en qué partes de Colombia es más probable un brote de dengue en las 4 semanas "
     "siguientes, para que las personas se protejan a tiempo y los equipos de salud se preparen "
@@ -26,6 +28,11 @@ with persona, st.container(border=True):
     )
     st.page_link(
         "pages/5_Mapa_de_riesgo.py", label="Ver el riesgo en mi zona", icon=":material/map:"
+    )
+    st.page_link(
+        "https://kangaroo-5sbwv4.my.canva.site/",
+        label="Folleto «Dengue bajo control»",
+        icon=":material/menu_book:",
     )
 with salud, st.container(border=True):
     st.markdown("#### Trabajo en salud")
