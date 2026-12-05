@@ -79,7 +79,9 @@ def test_top_flags_marks_the_highest_scores_of_each_week():
 
 def test_pagina_del_mapa_carga_y_permite_revelar_lo_que_paso():
     page = Path(__file__).resolve().parents[1] / "app" / "pages" / "3_Mapa.py"
-    app = AppTest.from_file(str(page), default_timeout=60).run()
+    app = AppTest.from_file(str(page), default_timeout=60)
+    app.session_state["salud"] = {"nombre": "Prueba", "institucion": "IPS", "profesion": ""}
+    app.run()
     assert not app.exception
     app.toggle(key="revelar").set_value(True).run()
     app.toggle(key="nuevos").set_value(True).run()

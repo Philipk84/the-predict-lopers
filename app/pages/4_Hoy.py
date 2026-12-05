@@ -11,10 +11,12 @@ import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
+from dengue_ruta import sesion
 from dengue_ruta import vista_mapa as vista
 from dengue_ruta.config import Paths
 from dengue_ruta.models.actual import territory
 
+sesion.exigir()
 st.title("Brotes de dengue: próximas 4 semanas")
 
 paths = Paths()

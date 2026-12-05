@@ -12,6 +12,7 @@ import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
+from dengue_ruta import sesion
 from dengue_ruta.config import Paths
 from dengue_ruta.vista_mapa import (
     NIVELES,
@@ -27,19 +28,20 @@ from dengue_ruta.weeks import week_start_date
 
 PRIMEROS = 50
 AVISO = 0.5  # desde esta probabilidad se considera avisado
-#: (avisado, hubo brote) -> etiqueta, color. Sin los colores del semáforo, para no confundir.
+#: (avisado, hubo brote) -> etiqueta, color. Distintos a los de probabilidad, para no confundir.
 RESULTADOS = {
-    (True, True): ("Avisado y hubo brote", "#2a78d6"),
-    (True, False): ("Avisado y no hubo", "#e87ba4"),
-    (False, True): ("Hubo brote sin aviso", "#6b3fb5"),
-    (False, False): ("Sin aviso y sin brote", "#c3c2b7"),
+    (True, True): ("Avisado y hubo brote", "#075E59"),
+    (True, False): ("Avisado y no hubo", "#7FB7AE"),
+    (False, True): ("Hubo brote sin aviso", "#6B3FB5"),
+    (False, False): ("Sin aviso y sin brote", "#D9D2BF"),
 }
 
 
-st.title("¿Dónde puede haber brote de dengue?")
+sesion.exigir()
+st.title("Historial por municipio")
 st.caption(
-    "Probabilidad por municipio de que los casos de las **4 semanas siguientes** superen lo "
-    "esperado según sus 5 años anteriores."
+    "Elige una semana de 2023 o 2024 y mira qué municipios habría marcado el modelo. Luego "
+    "activa «Mostrar lo que pasó después» para comparar con lo que de verdad ocurrió."
 )
 
 carpeta = Paths().gold / "brote"
@@ -67,10 +69,7 @@ archivo = carpeta / "probabilidades_brote.csv"
 datos = cargar(str(archivo), archivo.stat().st_mtime)
 metricas = json.loads((carpeta / "metricas_brote.json").read_text(encoding="utf-8"))
 
-st.warning(
-    "Datos históricos (2023 y 2024): muestra lo que el sistema habría avisado en esa semana. "
-    "No describe la situación de hoy."
-)
+st.info("Son datos de 2023 y 2024. No describen la situación de hoy.")
 
 a, b, c = st.columns([1, 3, 2])
 ano = a.selectbox("Año", sorted(datos["ano"].unique()), index=1)
@@ -237,14 +236,14 @@ historia = historia.set_index(
     )
 )
 st.caption(f"{nombres[cod]} en {ano}: probabilidad que dio el modelo en cada fecha (%)")
-st.line_chart(historia["probabilidad"] * 100, height=200, color="#d7191c")
+st.line_chart(historia["probabilidad"] * 100, height=200, color="#CD3939")
 st.caption("Casos de las 4 semanas siguientes frente al límite de lo esperado")
 st.line_chart(
     historia[["casos_proximas_4", "limite"]].rename(
         columns={"casos_proximas_4": "Casos", "limite": "Límite esperado"}
     ),
     height=200,
-    color=["#2a78d6", "#8a8984"],
+    color=["#075E59", "#8A9693"],
 )
 
 with st.expander("Qué tan bien funciona y dónde falla"):

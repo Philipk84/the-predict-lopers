@@ -34,4 +34,5 @@ def test_expected_level_ignores_the_highest_year():
 
 def test_today_page_loads_with_repository_results():
     page = AppTest.from_file(str(ROOT / "app" / "pages" / "4_Hoy.py"), default_timeout=60)
+    page.session_state["salud"] = {"nombre": "Prueba", "institucion": "IPS", "profesion": ""}
     assert not page.run().exception

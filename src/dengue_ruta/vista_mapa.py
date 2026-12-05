@@ -9,14 +9,13 @@ from pathlib import Path
 import pandas as pd
 import pydeck as pdk
 
-#: desde, etiqueta, color (semáforo: verde = baja, rojo = alta)
+#: desde, etiqueta, color (salvia = baja, amarillo = media, terracota = alta)
 NIVELES = (
-    (0.00, "Menos de 25 %", "#2e9e4f"),
-    (0.25, "25 a 50 %", "#f5d000"),
-    (0.50, "50 a 75 %", "#f28c28"),
-    (0.75, "75 % o más", "#d7191c"),
+    (0.00, "Baja (menos de 25 %)", "#B8D6CA"),
+    (0.25, "Media (25 a 50 %)", "#F4C64F"),
+    (0.50, "Alta (50 % o más)", "#CD3939"),
 )
-SIN_DATO = "#bdbcb8"  # gris: sin evaluar no es lo mismo que riesgo bajo
+SIN_DATO = "#E4DCC8"  # sin evaluar no es lo mismo que riesgo bajo
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 
 
@@ -70,7 +69,9 @@ def capas_nombres(nombres: pd.DataFrame) -> list[pdk.Layer]:
             size_units=pdk.types.String("meters"),
             size_min_pixels=minimo,
             size_max_pixels=maximo,
-            get_color=[15, 15, 15],
+            get_color=[15, 52, 49],
+            font_family=pdk.types.String("'Nunito Sans', 'Segoe UI', Arial, sans-serif"),
+            font_weight=600,
             font_settings={"sdf": True},
             outline_width=4,
             outline_color=[255, 255, 255],

@@ -5,15 +5,29 @@ from streamlit.testing.v1 import AppTest
 APP = Path(__file__).resolve().parents[1] / "app"
 
 
-def test_paginas_cargan_y_alarma_orienta_a_urgencias():
-    assert not AppTest.from_file(str(APP / "streamlit_app.py"), default_timeout=30).run().exception
-    pagina = AppTest.from_file(str(APP / "pages" / "1_Paciente.py"), default_timeout=30).run()
-    pagina.radio(key="sangrado").set_value("Sí")
-    pagina.button[0].click().run()
+def test_inicio_lleva_a_cada_tipo_de_usuario():
+    pagina = AppTest.from_file(str(APP / "streamlit_app.py"), default_timeout=30).run()
     assert not pagina.exception
-    assert "urgencias" in pagina.error[0].value.lower()
+    textos = " ".join(m.value for m in pagina.markdown)
+    assert "Vivo en Colombia" in textos and "Trabajo en salud" in textos
 
 
-def test_tablero_ips_carga_con_los_resultados_del_repositorio():
-    pagina = AppTest.from_file(str(APP / "pages" / "2_IPS.py"), default_timeout=30)
+def test_sin_sesion_el_inicio_ofrece_ingresar_y_no_las_paginas_de_salud():
+    pagina = AppTest.from_file(str(APP / "streamlit_app.py"), default_timeout=30).run()
+    destinos = [link.proto.page for link in pagina.get("page_link")]
+    assert "ingresar" in destinos
+    assert "proximas-semanas" not in destinos and "historial" not in destinos
+
+
+def test_con_sesion_el_inicio_lleva_a_las_paginas_de_salud():
+    pagina = AppTest.from_file(str(APP / "streamlit_app.py"), default_timeout=30)
+    pagina.session_state["salud"] = {"nombre": "Ana", "institucion": "IPS", "profesion": ""}
+    destinos = [link.proto.page for link in pagina.run().get("page_link")]
+    assert "proximas-semanas" in destinos and "historial" in destinos
+    assert "ingresar" not in destinos
+
+
+def test_riesgo_en_mi_zona_orienta_a_urgencias():
+    pagina = AppTest.from_file(str(APP / "pages" / "5_Mapa_de_riesgo.py"), default_timeout=30)
     assert not pagina.run().exception
+    assert "urgencias" in pagina.error[0].value.lower()

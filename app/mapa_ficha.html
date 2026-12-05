@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+/* Mapa por departamento con su ficha debajo. Los datos llegan en el bloque JSON del final,
+   desde app/pages/5_Mapa_de_riesgo.py. */
+:root{color-scheme:light;--crema:#FFF8E7;--pet:#075E59;--sal:#B8D6CA;--ama:#F4C64F;--ter:#CD3939;--ink:#0f3431;--mut:#4d6663;--line:#075E5933}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--crema);color:var(--ink);font:16px/1.5 "Nunito Sans","Segoe UI",system-ui,sans-serif}
+h2,h3{font-family:Lexend,"Segoe UI",system-ui,sans-serif;color:var(--pet);margin:0;line-height:1.15}
+h2{font-size:26px}h3{font-size:17px}
+.wrap{display:grid;gap:22px;padding:12px 14px 18px}
+.fila{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.fila{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:2px solid var(--pet);border-radius:16px;box-shadow:5px 5px 0 var(--pet);padding:18px;position:relative}
+.paso{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:13px;background:var(--pet);color:var(--crema);font:700 14px Lexend,sans-serif;margin-right:8px;flex:none}
+.tit{display:flex;align-items:center;margin-bottom:4px}
+.exp{color:var(--mut);font-size:14px;margin:2px 0 10px}
+.hz{display:inline-flex;align-items:center;font-weight:700;font-size:13px;border-radius:10px;padding:4px 11px}
+.hz.dep{background:var(--pet);color:var(--crema)}
+.hz.mun{border:2px dashed var(--pet);color:var(--pet);background:#fff}
+svg{display:block;width:100%;height:auto}
+svg path{fill-rule:evenodd}
+path[data-id]{cursor:pointer}
+path:focus-visible{outline:none;stroke:var(--ama)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+.leg i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid #075E5955}
+.tip{position:fixed;pointer-events:none;background:var(--pet);color:var(--crema);padding:5px 10px;border-radius:8px;font-size:13px;white-space:nowrap;display:none;z-index:3}
+.dato{border-top:1px solid var(--line);padding:12px 0 4px}
+.dato:first-of-type{border-top:0}
+.big{font-family:Lexend,sans-serif;font-size:44px;font-weight:700;line-height:1;margin:4px 0 8px}
+.pill{display:inline-block;border-radius:99px;padding:2px 11px;font-weight:700;font-size:13px}
+.meter{height:14px;border-radius:7px;background:#075E591a;position:relative;margin:8px 0 4px}
+.meter b{position:absolute;inset:0 auto 0 0;border-radius:7px}
+.meter s{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--pet);border-radius:2px}
+.mun{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.mun{grid-template-columns:minmax(0,1fr)}}
+.mapamun{background:var(--crema);border-radius:12px;padding:8px}
+.lista{max-height:470px;overflow:auto;padding-right:4px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;padding:5px 0;border-bottom:1px solid #075E5914}
+.bar b{display:block;height:12px;border-radius:6px;min-width:4px}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar span:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.bar.on{background:#F4C64F33}
+.vacio{color:var(--mut);font-size:15px;padding:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="fila">
+<div class="card">
+<div class="tit"><span class="paso">1</span><h3>Elige tu departamento</h3></div>
+<p class="exp">El color es la probabilidad de brote en las próximas 4 semanas. Pasa el cursor para ver el nombre y toca para abrir su ficha.</p>
+<span class="hz dep" id="hz-dep"></span>
+<svg id="mapa" role="img" aria-label="Mapa de Colombia por departamento o distrito"></svg>
+<div class="leg" id="leg"></div>
+</div>
+<div class="card" id="dep"></div>
+</div>
+<div class="card" id="muni"></div>
+</div>
+<div class="tip" id="tip"></div>
+<script id="datos" type="application/json">__DATOS__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('datos').textContent);
+const C={sal:'#B8D6CA',ama:'#F4C64F',ter:'#CD3939',pet:'#075E59',crema:'#FFF8E7',sin:'#ECE6D6'};
+const nivel=p=>p==null?{t:'Sin evaluar',c:C.sin,k:'sin'}:p>=.5?{t:'Alta',c:C.ter,k:'ter'}:p>=.25?{t:'Media',c:C.ama,k:'ama'}:{t:'Baja',c:C.sal,k:'sal'};
+const pct=p=>p==null?'sin evaluar':Math.round(p*100)+' %';
+const num=n=>Number(n).toLocaleString('es-CO',{maximumFractionDigits:0});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const area=t=>(t.caja[2]-t.caja[0])*(t.caja[3]-t.caja[1]);
+D.territorios.sort((a,b)=>area(b)-area(a)); // los pequeños (distritos) quedan encima
+const T=Object.fromEntries(D.territorios.map(t=>[t.nombre,t]));
+const $=id=>document.getElementById(id);
+const tip=$('tip');
+$('hz-dep').textContent=D.horizonte_dep;
+$('leg').innerHTML=[['sal','Baja (menos de 25 %)'],['ama','Media (25 a 50 %)'],['ter','Alta (50 % o más)'],['sin','Sin evaluar']].map(([k,t])=>'<span><i style="background:'+C[k]+'"></i>'+t+'</span>').join('');
+let sel=D.inicial,marcado=null;
+
+function mapa(){
+  let h='';
+  for(const t of D.territorios)h+='<path d="'+t.d+'" data-id="'+esc(t.nombre)+'" tabindex="0" fill="'+nivel(t.p).c+'" stroke="'+C.pet+'" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+  const s=T[sel];if(s)h+='<path d="'+s.d+'" fill="none" stroke="'+C.pet+'" stroke-width="3.5" vector-effect="non-scaling-stroke" pointer-events="none"/>';
+  const m=$('mapa');m.setAttribute('viewBox','0 0 '+D.ancho+' '+D.alto);m.innerHTML=h;
+}
+
+function ficha(){
+  const t=T[sel],L=nivel(t.p);
+  let h='<div class="tit"><span class="paso">2</span><h3>'+(t.distrito?'Distrito':'Departamento')+' seleccionado</h3></div><h2 style="margin:6px 0 10px">'+esc(t.nombre)+'</h2>';
+  if(t.p==null){h+='<p class="exp" style="font-size:15px">'+esc(D.nota_sin_dep)+'</p>';$('dep').innerHTML=h;return}
+  const tope=Math.max(t.casos_recientes,t.limite)*1.15||1,pasa=t.casos_recientes>t.limite;
+  h+='<div class="dato"><p class="exp" style="margin:0">Probabilidad de brote en las próximas 4 semanas</p><p class="big">'+pct(t.p)+'</p><span class="pill" style="background:'+L.c+';color:'+(L.k==='ter'?'#fff':'#0f3431')+'">Probabilidad '+L.t.toLowerCase()+'</span></div>'+
+  '<div class="dato"><p class="exp" style="margin:0">Casos de las últimas 4 semanas frente al límite de lo normal para esta época (la raya)</p>'+
+  '<div class="meter"><b style="width:'+Math.min(100,t.casos_recientes/tope*100)+'%;background:'+(pasa?C.ter:C.sal)+'"></b><s style="left:'+Math.min(99,t.limite/tope*100)+'%"></s></div>'+
+  '<p style="margin:0;font-size:15px"><b>'+num(t.casos_recientes)+'</b> casos · límite '+num(t.limite)+' · '+(pasa?'<b style="color:'+C.ter+'">por encima</b>':'por debajo')+'</p></div>'+
+  '<div class="dato"><p class="exp" style="margin:0">Cómo lo clasifica hoy el Instituto Nacional de Salud</p><p style="margin:4px 0 0;font-size:17px;font-weight:700">'+esc(t.situacion_ins)+'</p></div>';
+  $('dep').innerHTML=h;
+}
+
+// nombres sin encimarse: primero los de mayor probabilidad
+function rotulos(ms,escala){
+  const fs=12*escala,puestos=[];let h='';
+  const orden=[...ms].sort((a,b)=>(b.p??-1)-(a.p??-1));
+  for(const m of orden){
+    const w=m.nombre.length*fs*.56,r=[m.x-w/2,m.y-fs*.8,m.x+w/2,m.y+fs*.35];
+    if(puestos.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;
+    puestos.push(r);
+    h+='<text x="'+m.x+'" y="'+m.y+'" font-size="'+fs+'" text-anchor="middle" font-family="Nunito Sans, Segoe UI, sans-serif" font-weight="700" fill="#0f3431" stroke="#fff" stroke-width="'+(3*escala)+'" paint-order="stroke" stroke-linejoin="round" pointer-events="none">'+esc(m.nombre)+'</text>';
+  }
+  return h;
+}
+
+function municipios(){
+  const t=T[sel],ms=D.municipios.filter(m=>m.territorio===t.nombre);
+  const ev=ms.filter(m=>m.p!=null).sort((a,b)=>b.p-a.p),n={ter:0,ama:0,sal:0};ev.forEach(m=>n[nivel(m.p).k]++);
+  let h='<div class="tit"><span class="paso">3</span><h3>Municipios de '+esc(t.nombre)+'</h3></div>'+
+  '<p class="exp">Cada municipio con el color de su último aviso. Sirve para ver dónde venía más fuerte el dengue dentro del departamento, no cómo está hoy.</p>'+
+  '<span class="hz mun">'+esc(D.horizonte_mun)+'</span>';
+  if(!ms.length){$('muni').innerHTML=h+'<p class="vacio">No hay municipios para mostrar.</p>';return}
+  const b=t.caja,pad=6,w=b[2]-b[0],hh=b[3]-b[1],escala=Math.max(w,hh)/560;
+  let svg='<svg id="smun" viewBox="'+(b[0]-pad)+' '+(b[1]-pad)+' '+(w+2*pad)+' '+(hh+2*pad)+'" style="max-height:540px" role="img" aria-label="Municipios de '+esc(t.nombre)+'">';
+  for(const m of ms)svg+='<path d="'+m.d+'" data-id="'+m.cod+'" fill="'+nivel(m.p).c+'" stroke="#fff" stroke-width="'+(m.cod===marcado?3:1.4)+'" vector-effect="non-scaling-stroke"/>';
+  const mk=ms.find(m=>m.cod===marcado);if(mk)svg+='<path d="'+mk.d+'" fill="none" stroke="'+C.pet+'" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/>';
+  svg+='<path d="'+t.d+'" fill="none" stroke="'+C.pet+'" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>'+rotulos(ms,escala)+'</svg>';
+  const res=ev.length?'<p class="exp" style="margin-top:10px">'+n.ter+' en alta · '+n.ama+' en media · '+n.sal+' en baja'+(ms.length>ev.length?' · '+(ms.length-ev.length)+' sin evaluar (menos de 20 casos en el año)':'')+'</p>':'';
+  const lista=ev.length?ev.map(m=>'<div class="bar'+(m.cod===marcado?' on':'')+'" data-cod="'+m.cod+'"><span title="'+esc(m.nombre)+'">'+esc(m.nombre)+'</span><span><b style="width:'+Math.round(m.p*100)+'%;background:'+nivel(m.p).c+'"></b></span><span>'+pct(m.p)+'</span></div>').join(''):'<p class="vacio">Ningún municipio tuvo casos suficientes para evaluarlo.</p>';
+  h+='<div class="mun" style="margin-top:12px"><div><div class="mapamun">'+svg+'</div>'+res+'</div><div><h3 style="font-size:15px;margin-bottom:6px">De mayor a menor probabilidad</h3><p class="exp" style="margin-top:0">Toca un municipio en el mapa o en la lista para ubicarlo.</p><div class="lista">'+lista+'</div></div></div>';
+  $('muni').innerHTML=h;
+  $('smun').addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.id;if(c){marcado=c;municipios()}});
+  $('smun').addEventListener('mousemove',e=>{const c=e.target.dataset&&e.target.dataset.id;const m=c&&ms.find(x=>x.cod===c);mostrar(e,m?m.nombre+' · '+pct(m.p):null)});
+  $('smun').addEventListener('mouseleave',()=>mostrar(null,null));
+  $('muni').querySelectorAll('.bar').forEach(el=>el.addEventListener('click',()=>{marcado=el.dataset.cod;municipios()}));
+}
+
+function mostrar(e,texto){
+  if(!texto){tip.style.display='none';return}
+  tip.textContent=texto;tip.style.display='block';
+  tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-6)+'px';tip.style.top=(e.clientY+14)+'px';
+}
+function pintar(){mapa();ficha();municipios()}
+const m=$('mapa');
+m.addEventListener('mousemove',e=>{const id=e.target.dataset&&e.target.dataset.id;const t=id&&T[id];mostrar(e,t?t.nombre+' · '+pct(t.p):null)});
+m.addEventListener('mouseleave',()=>mostrar(null,null));
+const elegir=e=>{const id=e.target.dataset&&e.target.dataset.id;if(id&&T[id]){sel=id;marcado=null;pintar()}};
+m.addEventListener('click',elegir);m.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();elegir(e)}});
+pintar();
+}
+</script>
+</body>
+</html>

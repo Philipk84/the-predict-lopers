@@ -1,0 +1,37 @@
+# Apariencia de la app: la misma paleta del mapa con ficha.
+[theme]
+base = "light"
+primaryColor = "#075E59"
+backgroundColor = "#FFF8E7"
+secondaryBackgroundColor = "#F3EBD6"
+textColor = "#0F3431"
+linkColor = "#075E59"
+borderColor = "#075E5940"
+dataframeBorderColor = "#075E5926"
+dataframeHeaderBackgroundColor = "#F3EBD6"
+font = "Nunito Sans:https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+headingFont = "Lexend:https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&display=swap"
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+baseRadius = "12px"
+showSidebarBorder = true
+redColor = "#CD3939"
+yellowColor = "#F4C64F"
+greenColor = "#075E59"
+blueColor = "#075E59"
+redBackgroundColor = "#CD39391F"
+yellowBackgroundColor = "#F4C64F40"
+yellowTextColor = "#6E5200"
+redTextColor = "#A82A2A"
+greenTextColor = "#075E59"
+blueTextColor = "#075E59"
+greenBackgroundColor = "#B8D6CA66"
+blueBackgroundColor = "#B8D6CA66"
+chartCategoricalColors = ["#075E59", "#CD3939", "#F4C64F", "#B8D6CA", "#4D6663"]
+
+[theme.sidebar]
+backgroundColor = "#075E59"
+textColor = "#FFF8E7"
+secondaryBackgroundColor = "#0A6F69"
+primaryColor = "#F4C64F"
+linkColor = "#FFF8E7"
+borderColor = "#FFF8E733"

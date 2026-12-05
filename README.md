@@ -8,12 +8,34 @@ esperado en las próximas 4 semanas.
 
 ## Qué hace
 
+La app tiene un inicio que explica qué es y lleva a cada tipo de usuario:
+
 | Página | Para quién | Qué muestra |
 | --- | --- | --- |
-| **Hoy** | Secretaría de salud | Probabilidad de brote por **departamento y distrito** (37) para las 4 semanas siguientes al último boletín del INS usado (22 nov a 19 dic de 2026) |
-| **Mapa** (historial) | Secretaría de salud | Probabilidad por **municipio** en 2023 y 2024, y lo que pasó después |
-| Paciente | Personas adultas con síntomas | Orientación por señales de alarma y preaviso voluntario |
-| IPS | Personal de una IPS de Cali | Preavisos y conteo semanal de Cali |
+| **Riesgo en mi zona** | Personas | Mapa por **departamento y distrito** con ficha: probabilidad de las próximas 4 semanas, sus municipios en el último aviso municipal y qué hacer en casa |
+| **Próximas 4 semanas** | Secretarías de salud e IPS | Probabilidad de brote por **departamento y distrito** (37) para las 4 semanas siguientes al último boletín del INS usado (22 nov a 19 dic de 2026) |
+| **Historial por municipio** | Secretarías de salud e IPS | Probabilidad por **municipio** en 2023 y 2024, y lo que pasó después |
+
+## Acceso del personal de salud
+
+Las páginas **Próximas 4 semanas** e **Historial por municipio** solo aparecen para personas con
+cuenta. «Riesgo en mi zona» y el inicio son públicos. Cada cuenta la crea quien administra la
+app, **después de consultar a la persona en el [ReTHUS](https://www.sispro.gov.co/central-prestadores-de-servicios/Pages/ReTHUS-Registro-de-Talento-Humano-en-Salud.aspx)**
+(consulta pública y gratuita del Ministerio de Salud):
+
+```powershell
+python -m dengue_ruta.acceso crear --documento 123456789 --nombre "Ana Gómez" --institucion "Secretaría de Salud" --profesion "Enfermera" --verificado-rethus
+python -m dengue_ruta.acceso listar
+python -m dengue_ruta.acceso revocar --documento 123456789
+```
+
+El comando muestra un código una sola vez; la persona entra con su documento y ese código. Tras
+5 intentos fallidos la cuenta se bloquea 15 minutos. Las cuentas quedan en
+`data/acceso/personal_salud.json` (no se sube al repositorio).
+
+Límites: la consulta al ReTHUS la hace una persona, no la app (no hay una consulta oficial
+automática abierta). La sesión se cierra al recargar la página. Para publicar la app en
+internet hace falta HTTPS y un ingreso con proveedor de identidad (`st.login`).
 
 **Brote** significa aquí: los casos de 4 semanas superan lo esperado para ese territorio según
 sus años anteriores, con al menos 5 casos. No es la clasificación oficial del INS.
@@ -115,7 +137,7 @@ repositorio. Para volver a extraerlo, descargue el boletín de la semana 47 del 
 `python -m dengue_ruta.extract.boletin RUTA_DEL_PDF` (necesita `pdftotext`, incluido en Git
 para Windows).
 
-### Reconstruir las vistas Paciente e IPS
+### Reconstruir los datos clínicos y el pronóstico de Cali (no se usan en la app)
 
 El archivo de Brasil (136 MB) no está en el repositorio. Sin él, `dengue-ruta run` omite el paso
 `dengue`; el Modelo A se entrena igual con la tabla ya construida
@@ -131,12 +153,14 @@ dengue-ruta clinical                       # Modelo A: clasificador de dengue (n
 ## Estructura
 
 ```text
-app/                  Web (Streamlit): inicio, paciente, IPS, mapa histórico y Hoy
+app/                  Web (Streamlit): inicio, ingreso, riesgo en mi zona, próximas 4 semanas, historial
+.streamlit/           Tema de la app (colores y letras)
 src/dengue_ruta/
   extract/            Descargas: casos por municipio, contornos, boletín, clima, cohorte
   datos/              Limpieza y variables: municipios, mapa, casos, clima, clinica, dengue
   models/             brote.py (municipios) · actual.py (departamentos) · forecast.py · clinical.py
   vista_mapa.py       Colores, nombres y contornos de las páginas de mapa
+  acceso.py, sesion.py Cuentas del personal de salud y su sesión en la app
   triage.py, store.py Reglas de orientación y preavisos
 sql/                  Transformaciones de las vistas Paciente e IPS
 data/raw/             Fuentes descargadas + *.fuente.json (procedencia)

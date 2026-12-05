@@ -39,3 +39,6 @@ data/raw/boletin/*.pdf
 
 # Material de los organizadores del reto: no es parte del proyecto
 docs/*Hackathon - Participantes.*
+
+# Cuentas del personal de salud (contienen resúmenes de códigos)
+data/acceso/
