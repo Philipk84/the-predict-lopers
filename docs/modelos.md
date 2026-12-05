@@ -13,11 +13,11 @@ Cifras de `python -m dengue_ruta.models.brote`; tabla completa en
 
 | Alternativa | Precisión promedio | De 50 marcados, con brote | Brotes nuevos (de 50) | Dónde falla |
 | --- | ---: | ---: | ---: | --- |
-| Sigue en brote | 0,80 | 43 | 14 | No puede anticipar lo que aún no empezó |
-| Cerca del límite | 0,82 | 43 | 17 | Solo mira al propio municipio |
-| Regresión logística | 0,86 | 46 | 19 | Relaciones simples: pierde frente a los árboles |
-| **Bosque aleatorio** | **0,90** | **48** | **21** | En brotes nuevos, 29 de 50 avisos no se cumplen |
-| Boosting | 0,90 | 48 | 22 | Empata con el bosque; la regla elige el más simple |
+| Sigue en brote | 0,80 | 43 | 14 | No puede anticipar un brote que aún no empezó |
+| Cerca del límite | 0,82 | 43 | 17 | Solo mira al propio municipio y su semana actual: ni tendencia ni vecinos |
+| Regresión logística | 0,86 | 46 | 19 | Suma efectos uno a uno: no capta combinaciones (casos subiendo con vecinos en brote) |
+| **Bosque aleatorio** | **0,90** | **48** | **21** | En brotes nuevos, 29 de 50 avisos no se cumplen; en departamentos avisa algo menos brotes que la regla simple |
+| Boosting | 0,90 | 48 | 22 | Empata con el bosque pero es más complejo de ajustar y explicar; la regla elige el más simple |
 
 - La diferencia del bosque frente a las dos reglas simples tiene un intervalo del 95 % por
   encima de cero.
@@ -28,45 +28,44 @@ Cifras de `python -m dengue_ruta.models.brote`; tabla completa en
 
 **Frente a lo que hay hoy.** El boletín informa qué territorios **ya están** por encima de lo
 esperado. La regla "sigue en brote" imita usar ese dato como aviso (con nuestra definición, no
-con la del INS): 43 de 50 y 14 de 50 en brotes nuevos, frente a 48 y 21 del modelo.
+con la del INS): 43 de 50 y 14 de 50 en brotes nuevos, frente a 48 y 21 del modelo. En
+precisión promedio, las dos reglas del canal logran 0,66 y 0,68 en 2022 (0,80 y 0,82 en la
+prueba) frente a 0,80 del modelo (0,90); en municipios que aún no están en brote, 0,22 y 0,31
+(0,24 y 0,30) frente a 0,43 (0,48).
 
-## Aviso actual por departamento
+## Alerta por departamento (suma de municipios)
 
-Cifras de `python -m dengue_ruta.models.actual`; tabla completa en
-[informe_actual.md](../data/gold/actual/informe_actual.md). Solo usa lo que entrega el boletín:
-los casos de los dos últimos periodos de 4 semanas.
+Cifras de `python -m dengue_ruta.models.departamento`; tabla completa en
+[informe_departamento.md](../data/gold/departamento/informe_departamento.md).
 
-| Alternativa | Precisión promedio | Avisos cumplidos | Brotes detectados |
-| --- | ---: | ---: | ---: |
-| Sigue en brote | 0,953 | 90 % | 89 % |
-| Cerca del límite | 0,971 | 92 % | 92 % |
-| Regresión logística | 0,975 | 94 % | 91 % |
-| **Bosque aleatorio** | **0,981** | **94 %** | **91 %** |
-| Boosting | 0,981 | 93 % | 91 % |
+- **Misma fuente y misma regla que por municipio.** Los casos de cada departamento son la suma de
+  los de sus municipios; los distritos cuentan dentro de su departamento y Bogotá D.C. va aparte.
+  El canal endémico, la regla de brote y las variables son las de `datos/municipios.py`.
+- **Mismo modelo.** Se usa el tipo que eligió el protocolo municipal (bosque aleatorio), sin
+  volver a elegir. Entrenado con 2012-2022 y probado con 2023-2024.
+- Prueba 2023-2024, 32 territorios, brote en 42 % de las filas. Un aviso es probabilidad de 50 % o
+  más; las reglas simples avisan si ya superan su referencia.
 
-- **La ventaja es muy pequeña.** Hubo brote en 63 % de la prueba y la regla simple ya acierta.
-- La regla simple detecta un poco más; el modelo se equivoca un poco menos al avisar.
-- Entre 50 y 75 % se queda corto: hubo brote 77 % de las veces.
-- **Definición de lo esperado.** Se descarta el año más alto de los cinco. Se decidió al ver que
-  la situación de la semana 46 coincidía con el INS en 32 de 37 territorios (25 sin descartar), y
-  se repitió toda la prueba. Siguen distintos Antioquia, Norte de Santander, Valle del Cauca,
-  Tolima y Putumayo.
+| Alternativa | Precisión promedio | AUC | Avisos cumplidos | Brotes avisados |
+| --- | ---: | ---: | ---: | ---: |
+| Sigue en brote | 0,936 | 0,949 | 87 % | 85 % |
+| Cerca del límite | 0,947 | 0,960 | 87 % | 87 % |
+| **Bosque aleatorio** | **0,960** | **0,968** | **92 %** | **83 %** |
 
-### Por departamento completo (página Riesgo en mi zona)
+- El bosque acierta más en sus avisos, pero avisa algo menos brotes que la regla «cerca del
+  límite». En brotes nuevos la diferencia es mayor (precisión promedio 0,59 frente a 0,54).
+- Con la misma vara (aviso desde 50 %), los municipios logran 84 % de avisos cumplidos y 75 % de
+  brotes avisados.
+- Entre 50 y 75 % se queda corto: hubo brote 76 % de las veces.
 
-El mapa público muestra departamentos reales, con sus distritos adentro. Los modelos se
-entrenan igual (con los 37 territorios) y se prueban sumando los casos así, en 2023-2024:
+**Boletín INS 2026 (`models/actual.py`).** Antes alimentaba la página por departamento con otra
+definición de lo esperado. Ya no se usa en los mapas; queda como contraste en
+[informe_actual.md](../data/gold/actual/informe_actual.md).
 
-| Alternativa | Precisión promedio | Avisos cumplidos | Brotes detectados |
-| --- | ---: | ---: | ---: |
-| Cerca del límite | 0,971 | 93 % | 93 % |
-| **Bosque aleatorio** | **0,983** | **94 %** | **92 %** |
+### Validación con 2026 (método del boletín)
 
-El aviso actual y la validación con 2026 siguen por departamento y distrito, como el boletín.
-
-### Validación con 2026
-
-Se rehízo el aviso con los boletines 39 y 43 y se comparó con los casos que el boletín 47
+Estas cifras son del método del boletín (`models/actual.py`, 37 departamentos y distritos), no
+del modelo que dibuja los mapas: es la única forma de probar con datos de 2026. Se rehízo el aviso con los boletines 39 y 43 y se comparó con los casos que el boletín 47
 informa para esas semanas: 74 predicciones, 26 con brote. El modelo se entrenó con 2013-2024.
 Tabla completa y errores: [informe_validacion_2026.md](../data/gold/actual/informe_validacion_2026.md).
 
@@ -74,12 +73,12 @@ Tabla completa y errores: [informe_validacion_2026.md](../data/gold/actual/infor
 | --- | ---: | ---: | ---: | ---: |
 | Sigue en brote | 19 de 24 (79 %) | 19 de 26 (73 %) | 0,76 | 84 % |
 | **Cerca del límite** | **22 de 26 (85 %)** | **22 de 26 (85 %)** | **0,85** | **89 %** |
-| Bosque aleatorio (el que usamos) | 21 de 25 (84 %) | 21 de 26 (81 %) | 0,82 | 88 % |
+| Bosque aleatorio | 21 de 25 (84 %) | 21 de 26 (81 %) | 0,82 | 88 % |
 
 - **En 2026 el modelo no superó a la regla simple «cerca del límite».** La diferencia es de un
   caso, demasiado poco para decir cuál es mejor.
 - **Brotes nuevos** (7 en total): el modelo detectó 3 y la regla simple 4; «sigue en brote», ninguno.
-- **Bajó frente a 2023-2024** (94 % y 91 %).
+- **Bajó frente a la prueba 2023-2024 de ese método** (94 % y 91 %).
 - **Las correcciones del INS pesan mucho.** Las semanas 39-42 pasaron de 13.013 a 10.552 casos
   entre el boletín 43 y el 47. Con la primera cifra, los 11 avisos del boletín 39 se cumplieron;
   con la corregida, 7. Las semanas 43-46 todavía pueden cambiar.
@@ -107,13 +106,14 @@ correr: adoptar solo si con 2022 la precisión promedio mejora al menos 0,01. De
 
 ## Preguntas probables sobre la alerta
 
-**¿Predice el presente?** Por departamento sí, hasta el 19 de diciembre de 2026. Por municipio
-no: los datos abiertos llegan a 2024.
+**¿Predice el presente?** No. Los datos abiertos por municipio llegan a 2024, y los mapas usan
+la misma fuente en los dos niveles. Con datos de 2025-2026 por municipio, el mismo código daría
+el aviso actual.
 
-**¿Funciona en 2026?** Se cumplieron 21 de 25 avisos, pero una regla simple hizo lo mismo o un
-poco más. La ventaja clara del modelo está en la prueba municipal 2023-2024.
+**¿Funciona en 2026?** Solo se pudo probar el método del boletín: se cumplieron 21 de 25 avisos,
+pero una regla simple hizo lo mismo o un poco más. La ventaja clara del modelo está en la prueba municipal 2023-2024.
 
-**¿Por qué no usan clima ni población?** Los probamos y no mejoraron (ver abajo). En el
+**¿Por qué no usan clima ni población?** Los probamos y no mejoraron (ver arriba). En el
 pronóstico de Cali el clima tampoco ayudó.
 
 **¿Un municipio gris está a salvo?** No. Tiene menos de 20 casos en el último año y no se evalúa.

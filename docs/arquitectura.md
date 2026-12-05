@@ -4,22 +4,33 @@
 
 ```mermaid
 flowchart LR
-  H["SIVIGILA por municipio 2007-2024"] --> T["datos/municipios.py: canal y variables"]
-  T --> B["models/brote.py"] --> PM["Página Mapa (historial)"]
-  H --> A["models/actual.py"]
-  BO["Boletín INS 47, tabla 13"] --> A --> PH["Página Hoy"]
-  G["Contornos geoBoundaries"] --> M["datos/mapa.py"] --> PM
-  M --> PH
+  H["SIVIGILA por municipio 2007-2024"] --> T["datos/municipios.py: canal, regla y variables"]
+  T --> B["models/brote.py"] --> PM["Página Por municipio"]
+  T --> D["models/departamento.py: suma de municipios"] --> PD["Página Por departamento"]
+  B --> PR["Página Riesgo en mi zona"]
+  D --> PR
+  G["Contornos geoBoundaries"] --> M["datos/mapa.py y mapa_ligero.py"] --> PM
+  M --> PD
+  M --> PR
+  BO["Boletín INS 47, tabla 13"] -. "solo contraste" .-> A["models/actual.py"]
 ```
 
-- **Dos niveles.** Por municipio se demuestra el método con años completos; por departamento se
-  estima el presente, porque lo más reciente disponible es el boletín.
+Todo se reconstruye con `dengue-ruta alerta` (con `--descargar` vuelve a bajar las fuentes).
+
+- **Dos niveles, una sola fuente.** Los casos de cada departamento son la suma de los de sus
+  municipios (los distritos cuentan dentro de su departamento; Bogotá D.C. va aparte). Así el
+  mapa departamental no puede contradecir al municipal por usar otros datos.
+- **La misma semana en las tres páginas.** Se elige una semana de 2023 o 2024 y, si se pide, se
+  muestra lo que pasó después. No hay datos abiertos por municipio de 2025 ni de 2026.
 - **Las variables solo usan el pasado.** Una prueba cambia el futuro y comprueba que no varían.
 - **Se elige con 2022 y se prueba con 2023-2024.**
-- **Dos definiciones de "lo esperado".** Municipios: los 5 años anteriores. Departamentos: 5 años
-  que terminan dos años antes (falta 2025), sin el más alto.
+- **Una sola definición de "lo esperado" y de brote** para municipios y departamentos: los 5 años
+  anteriores, sin excluir años epidémicos. `models/actual.py` (boletín INS 2026) usa otra
+  definición y ya no alimenta ningún mapa; queda solo como contraste.
 - **Contornos.** El archivo no trae códigos: se cruzan por nombre y ubicación (1.121 de 1.122;
-  sin contorno, Nuevo Belén de Bajirá).
+  sin contorno, Nuevo Belén de Bajirá). Cada tramo de límite se simplifica una sola vez para los
+  dos vecinos, así no quedan huecos; Mapiripana se une a Barrancominas, y San Andrés y
+  Providencia van ampliadas en un recuadro.
 
 ## Vistas Paciente e IPS
 

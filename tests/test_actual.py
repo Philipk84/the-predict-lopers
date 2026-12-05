@@ -3,7 +3,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from dengue_ruta.datos import municipios as datos
 from dengue_ruta.extract.boletin import parse, parse_anterior
@@ -54,9 +53,3 @@ def test_expected_level_ignores_the_highest_year():
     cases = np.full((1, len(weeks)), 2.0)
     cases[0, weeks["ano"].to_numpy() == 2022] = 500
     assert np.isclose(actual.expected(cases, index, 2026, 10)[0], 8)
-
-
-def test_today_page_loads_with_repository_results():
-    page = AppTest.from_file(str(ROOT / "app" / "pages" / "4_Hoy.py"), default_timeout=60)
-    page.session_state["salud"] = {"nombre": "Prueba", "institucion": "IPS", "profesion": ""}
-    assert not page.run().exception

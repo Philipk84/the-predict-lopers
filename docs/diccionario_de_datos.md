@@ -64,7 +64,7 @@ seleccionado), `umbral`, `aviso`.
 | `limite` | Lo máximo esperado para las 4 semanas siguientes |
 | `en_brote_hoy`, `brote` | 1 si el periodo actual, o el siguiente, supera su límite (mínimo 5 casos) |
 
-## `brote/probabilidades_brote.csv` (página Mapa)
+## `brote/probabilidades_brote.csv` (páginas Por municipio y Riesgo en mi zona)
 
 Las columnas anteriores para 2023-2024, más `probabilidad` (0 a 1), `nombre`, `departamento`,
 `lat` y `lon`.
@@ -73,7 +73,33 @@ Las columnas anteriores para 2023-2024, más `probabilidad` (0 a 1), `nombre`, `
 
 Contorno simplificado de cada municipio con `cod`, `nombre` y `departamento`.
 
-## `actual/probabilidades_actual.csv` (página Hoy)
+## `departamento/probabilidades_departamento.csv` (páginas Por departamento y Riesgo en mi zona)
+
+Una fila por departamento y semana de 2023-2024. Los casos son la suma de los de sus municipios
+(los distritos incluidos; Bogotá D.C. aparte) y la regla de brote es la de los municipios.
+
+| Columna | Descripción |
+| --- | --- |
+| `cod`, `territorio` | Código DIVIPOLA de 2 dígitos y nombre del departamento |
+| `ano`, `semana` | Semana epidemiológica en que se emite el aviso |
+| `casos_ultimas_4`, `casos_proximas_4` | Casos en las 4 semanas hasta la del aviso y en las 4 siguientes |
+| `limite_ahora`, `limite` | Lo máximo esperado para las 4 semanas hasta el aviso y para las 4 siguientes |
+| `en_brote_hoy`, `brote` | 1 si el periodo actual, o el siguiente, supera su límite (mínimo 5 casos) |
+| `probabilidad` | De brote en las 4 semanas siguientes (0 a 1) |
+
+## `departamento/serie_departamento.csv` (gráfico «Casos semanales y avisos»)
+
+Una fila por departamento (y `00` = Todo el país) y semana de 2022-2024: `casos_semana`,
+`casos_4` (casos de las 4 semanas que terminan esa semana) y `limite_4` (límite de lo normal para
+esa misma ventana, el de la regla de brote). Hay brote si `casos_4` supera `limite_4` con al menos
+5 casos. No trae casos pronosticados: el modelo solo da probabilidades.
+
+## `municipios/cruce_2022.json` (en `data/raw/`)
+
+Casos de 2022 según los dos conjuntos de SIVIGILA (`4hyg-wa9d` y `wns8-p38i`), el año que está en
+ambos. Lo escribe `extract/sivigila_municipios.py`; hoy coinciden (67.031 casos).
+
+## `actual/probabilidades_actual.csv` (solo contraste, no alimenta los mapas)
 
 | Columna | Descripción |
 | --- | --- |
@@ -83,17 +109,3 @@ Contorno simplificado de cada municipio con `cod`, `nombre` y `departamento`.
 | `en_brote_hoy` | 1 si las semanas 43-46 superan su límite |
 | `probabilidad` | De brote en las semanas 47-50 (0 a 1) |
 | `situacion_ins` | `Por encima`, `Alerta` o `Dentro` en la semana 46 (boletín, tabla 14). Solo para comparar |
-
-## `actual/probabilidades_departamento.csv` (página Riesgo en mi zona)
-
-Una fila por departamento y semana de 2023-2024. Los casos de los distritos (Barranquilla,
-Cartagena, Santa Marta, Cali y Buenaventura) se suman a su departamento. El modelo se entrena
-con 2013-2022.
-
-| Columna | Descripción |
-| --- | --- |
-| `entidad`, `ano`, `semana` | Departamento y semana del aviso |
-| `casos_recientes` | Casos de las 4 semanas hasta la del aviso |
-| `limite` | Lo máximo esperado para las 4 semanas siguientes |
-| `casos_proximas_4`, `brote` | Lo que pasó después: casos y si superó el límite |
-| `probabilidad` | La que dio el modelo (0 a 1) |

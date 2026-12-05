@@ -27,13 +27,13 @@ if sesion.persona():
     paginas["Para equipos de salud"] = [
         st.Page(
             "pages/4_Hoy.py",
-            title="Próximas 4 semanas",
+            title="Por departamento",
             icon=":material/event:",
-            url_path="proximas-semanas",
+            url_path="departamentos",
         ),
         st.Page(
             "pages/3_Mapa.py",
-            title="Historial por municipio",
+            title="Por municipio",
             icon=":material/history:",
             url_path="historial",
         ),

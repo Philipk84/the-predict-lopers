@@ -199,7 +199,7 @@
         "modelo": "logistica",
         "precision_promedio": 0.883,
         "auc": 0.914,
-        "aciertos_top50": 0.961,
+        "aciertos_top50": 0.96,
         "aciertos_avisos": 0.778,
         "brotes_detectados": 0.833,
         "nuevos_precision_promedio": 0.353,

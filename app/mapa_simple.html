@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+/* Mapa en tarjeta para las páginas de salud. Mismo estilo que el mapa «Riesgo en mi zona».
+   Los datos llegan en el bloque JSON del final, desde vista_mapa.mapa_html(). */
+:root{color-scheme:light;--crema:#FFF8E7;--pet:#075E59;--ink:#0f3431;--mut:#4d6663}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--crema);color:var(--ink);font:16px/1.5 "Nunito Sans","Segoe UI",system-ui,sans-serif}
+h3{font-family:Lexend,"Segoe UI",system-ui,sans-serif;color:var(--pet);margin:0 0 4px;font-size:18px;line-height:1.2}
+.card{background:#fff;border:2px solid var(--pet);border-radius:16px;box-shadow:5px 5px 0 var(--pet);padding:18px;margin:6px 8px 12px 6px}
+.exp{color:var(--mut);font-size:14px;margin:2px 0 10px}
+.hz{display:inline-flex;align-items:center;font-weight:700;font-size:13px;border-radius:10px;padding:4px 11px}
+.hz.dep{background:var(--pet);color:var(--crema)}
+.hz.mun{border:2px dashed var(--pet);color:var(--pet);background:#fff}
+svg{display:block;width:100%;height:auto;max-height:__ALTO__px;margin-top:8px}
+svg path{fill-rule:evenodd}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+.leg i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid #075E5955}
+.tip{position:fixed;pointer-events:none;background:var(--pet);color:var(--crema);padding:6px 10px;border-radius:8px;font-size:13px;white-space:pre;display:none;z-index:3;line-height:1.35}
+</style>
+</head>
+<body>
+<div class="card">
+<h3 id="tit"></h3>
+<p class="exp" id="exp"></p>
+<span class="hz" id="badge"></span>
+<svg id="mapa" role="img"></svg>
+<div class="leg" id="leg"></div>
+</div>
+<div class="tip" id="tip"></div>
+<script id="datos" type="application/json">__DATOS__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('datos').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const recuadro=R=>!R?'':'<g pointer-events="none"><rect x="'+R.x+'" y="'+R.y+'" width="'+R.w+'" height="'+R.h+'" rx="6" fill="#FFF8E7" stroke="#075E59" stroke-width="1.2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>'+R.texto.split(' (').map((l,i)=>'<text x="'+(R.x+R.w/2)+'" y="'+(R.y+13+i*11)+'" font-size="'+(i?9:10)+'" text-anchor="middle" font-family="Nunito Sans, Segoe UI, sans-serif" font-weight="700" fill="#075E59">'+esc(i?'('+l:l)+'</text>').join('')+'</g>';
+$('tit').textContent=D.titulo;$('exp').textContent=D.explicacion;
+const b=$('badge');b.textContent=D.badge;b.className='hz '+D.tipo;
+$('leg').innerHTML=D.leyenda.map(([c,t])=>'<span><i style="background:'+c+'"></i>'+esc(t)+'</span>').join('');
+const m=$('mapa');m.setAttribute('aria-label',D.titulo);
+let h=recuadro(D.recuadro)+'<g id="piezas">';
+D.items.forEach((it,i)=>{h+='<path d="'+it.d+'" data-i="'+i+'" fill="'+it.c+'" stroke="'+(D.fino?'#fff':'#075E59')+'" stroke-width="'+(D.fino?1.2:1)+'" vector-effect="non-scaling-stroke"/>'});
+h+='</g><path d="'+D.bordes+'" fill="none" stroke="#075E59" stroke-width="1.6" vector-effect="non-scaling-stroke" pointer-events="none"/><g id="rot"></g>';
+m.innerHTML=h;
+let vb=[0,0,D.W,D.H];
+if(D.zoom){const r=$('piezas').getBBox(),p=Math.max(r.width,r.height)*.04;vb=[r.x-p,r.y-p,r.width+2*p,r.height+2*p]}
+m.setAttribute('viewBox',vb.join(' '));
+if(D.etiquetas){
+  const fs=12*vb[2]/560,puestos=[];let t='';
+  [...D.items].sort((a,b)=>b.o-a.o).forEach(it=>{
+    if(it.x==null)return;
+    const w=it.n.length*fs*.56,r=[it.x-w/2,it.y-fs*.8,it.x+w/2,it.y+fs*.35];
+    if(puestos.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))return;
+    puestos.push(r);
+    t+='<text x="'+it.x+'" y="'+it.y+'" font-size="'+fs+'" text-anchor="middle" font-family="Nunito Sans, Segoe UI, sans-serif" font-weight="700" fill="#0f3431" stroke="#fff" stroke-width="'+(3*fs/12)+'" paint-order="stroke" stroke-linejoin="round" pointer-events="none">'+esc(it.n)+'</text>';
+  });
+  $('rot').innerHTML=t;
+}
+const tip=$('tip');
+m.addEventListener('mousemove',e=>{
+  const i=e.target.dataset&&e.target.dataset.i;
+  if(i==null){tip.style.display='none';return}
+  tip.textContent=D.items[i].t;tip.style.display='block';
+  tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-6)+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-6)+'px';
+});
+m.addEventListener('mouseleave',()=>tip.style.display='none');
+}
+</script>
+</body>
+</html>

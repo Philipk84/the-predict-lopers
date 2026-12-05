@@ -55,7 +55,7 @@ path:focus-visible{outline:none;stroke:var(--ama)}
 <div class="fila">
 <div class="card">
 <div class="tit"><span class="paso">1</span><h3>Elige tu departamento</h3></div>
-<p class="exp">El color es la probabilidad de brote que dio el modelo para esas 4 semanas. Pasa el cursor para ver el nombre y toca para abrir su ficha.</p>
+<p class="exp">El color es la probabilidad de brote en las 4 semanas siguientes a la fecha elegida. Pasa el cursor para ver el nombre y toca para abrir su ficha.</p>
 <span class="hz dep" id="hz-dep"></span>
 <svg id="mapa" role="img" aria-label="Mapa de Colombia por departamento"></svg>
 <div class="leg" id="leg"></div>
@@ -63,6 +63,7 @@ path:focus-visible{outline:none;stroke:var(--ama)}
 <div class="card" id="dep"></div>
 </div>
 <div class="card" id="muni"></div>
+__GUIA__
 </div>
 <div class="tip" id="tip"></div>
 <script id="datos" type="application/json">__DATOS__</script>
@@ -74,8 +75,9 @@ const nivel=p=>p==null?{t:'Sin evaluar',c:C.sin,k:'sin'}:p>=.5?{t:'Alta',c:C.ter
 const pct=p=>p==null?'sin evaluar':Math.round(p*100)+' %';
 const num=n=>Number(n).toLocaleString('es-CO',{maximumFractionDigits:0});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const recuadro=R=>!R?'':'<g pointer-events="none"><rect x="'+R.x+'" y="'+R.y+'" width="'+R.w+'" height="'+R.h+'" rx="6" fill="#FFF8E7" stroke="#075E59" stroke-width="1.2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>'+R.texto.split(' (').map((l,i)=>'<text x="'+(R.x+R.w/2)+'" y="'+(R.y+13+i*11)+'" font-size="'+(i?9:10)+'" text-anchor="middle" font-family="Nunito Sans, Segoe UI, sans-serif" font-weight="700" fill="#075E59">'+esc(i?'('+l:l)+'</text>').join('')+'</g>';
 const area=t=>(t.caja[2]-t.caja[0])*(t.caja[3]-t.caja[1]);
-D.territorios.sort((a,b)=>area(b)-area(a)); // los pequeños quedan encima
+D.territorios.sort((a,b)=>area(b)-area(a)); // los pequeños (distritos) quedan encima
 const T=Object.fromEntries(D.territorios.map(t=>[t.nombre,t]));
 const $=id=>document.getElementById(id);
 const tip=$('tip');
@@ -84,7 +86,7 @@ $('leg').innerHTML=[['sal','Baja (menos de 25 %)'],['ama','Media (25 a 50 %)'],[
 let sel=D.inicial,marcado=null;
 
 function mapa(){
-  let h='';
+  let h=recuadro(D.recuadro);
   for(const t of D.territorios)h+='<path d="'+t.d+'" data-id="'+esc(t.nombre)+'" tabindex="0" fill="'+nivel(t.p).c+'" stroke="'+C.pet+'" stroke-width="1" vector-effect="non-scaling-stroke"/>';
   const s=T[sel];if(s)h+='<path d="'+s.d+'" fill="none" stroke="'+C.pet+'" stroke-width="3.5" vector-effect="non-scaling-stroke" pointer-events="none"/>';
   const m=$('mapa');m.setAttribute('viewBox','0 0 '+D.ancho+' '+D.alto);m.innerHTML=h;
@@ -92,14 +94,21 @@ function mapa(){
 
 function ficha(){
   const t=T[sel],L=nivel(t.p);
-  let h='<div class="tit"><span class="paso">2</span><h3>'+(t.nombre==='Bogotá D.C.'?'Distrito Capital':'Departamento')+' seleccionado</h3></div><h2 style="margin:6px 0 10px">'+esc(t.nombre)+'</h2>';
+  let h='<div class="tit"><span class="paso">2</span><h3>'+(t.distrito?'Distrito':'Departamento')+' seleccionado</h3></div><h2 style="margin:6px 0 10px">'+esc(t.nombre)+'</h2>';
   if(t.p==null){h+='<p class="exp" style="font-size:15px">'+esc(D.nota_sin_dep)+'</p>';$('dep').innerHTML=h;return}
   const tope=Math.max(t.casos_recientes,t.limite)*1.15||1,pasa=t.casos_recientes>t.limite;
-  h+='<div class="dato"><p class="exp" style="margin:0">Probabilidad de brote que dio el modelo para las 4 semanas siguientes</p><p class="big">'+pct(t.p)+'</p><span class="pill" style="background:'+L.c+';color:'+(L.k==='ter'?'#fff':'#0f3431')+'">Probabilidad '+L.t.toLowerCase()+'</span></div>'+
-  '<div class="dato"><p class="exp" style="margin:0">Casos de las 4 semanas anteriores al aviso frente al límite de lo normal (la raya)</p>'+
+  h+='<div class="dato"><p class="exp" style="margin:0">Probabilidad de brote en las 4 semanas siguientes</p><p class="big">'+pct(t.p)+'</p><span class="pill" style="background:'+L.c+';color:'+(L.k==='ter'?'#fff':'#0f3431')+'">Probabilidad '+L.t.toLowerCase()+'</span></div>'+
+  '<div class="dato"><p class="exp" style="margin:0">Casos de las últimas 4 semanas frente al límite de lo normal para esta época (la raya)</p>'+
   '<div class="meter"><b style="width:'+Math.min(100,t.casos_recientes/tope*100)+'%;background:'+(pasa?C.ter:C.sal)+'"></b><s style="left:'+Math.min(99,t.limite/tope*100)+'%"></s></div>'+
   '<p style="margin:0;font-size:15px"><b>'+num(t.casos_recientes)+'</b> casos · límite '+num(t.limite)+' · '+(pasa?'<b style="color:'+C.ter+'">por encima</b>':'por debajo')+'</p></div>'+
-  '<div class="dato"><p class="exp" style="margin:0">Qué pasó después</p><p style="margin:4px 0 0;font-size:17px;font-weight:700">'+(t.brote?'Hubo brote':'No hubo brote')+'</p><p style="margin:0;font-size:15px">'+num(t.casos_despues)+' casos en las 4 semanas siguientes · límite '+num(t.limite)+'</p></div>';
+  '<div class="dato"><p class="exp" style="margin:0">Esa semana</p><p style="margin:4px 0 0;font-size:17px;font-weight:700">'+(t.en_brote?'Ya estaba en brote':'No estaba en brote')+'</p></div>';
+  if(t.despues){
+    h+='<div class="dato"><p class="exp" style="margin:0">Lo que pasó en las 4 semanas siguientes</p><p style="margin:4px 0 0;font-size:17px;font-weight:700">'+num(t.despues.casos)+' casos · '+(t.despues.brote?'hubo brote':'no hubo brote')+'</p><p class="exp" style="margin:2px 0 0">'+(t.p>=.5?'Tenía aviso (50 % o más) y':'No tenía aviso y')+((t.p>=.5)===t.despues.brote?' el modelo acertó.':' el modelo no acertó.')+'</p></div>';
+  }
+  if(t.incluye&&t.incluye.length){
+    h+='<div class="dato"><p class="exp" style="margin:0 0 6px">'+(t.incluye.length>1?'Distritos dentro de este departamento':'Distrito dentro de este departamento')+'. Sus casos ya cuentan en las cifras de arriba; aquí va su propia probabilidad</p>'+
+    t.incluye.map(d=>{const l=nivel(d.p);return '<p style="margin:3px 0;font-size:15px"><span class="pill" style="background:'+l.c+';color:'+(l.k==='ter'?'#fff':'#0f3431')+'">'+pct(d.p)+'</span> <b>'+esc(d.nombre)+'</b> · '+num(d.casos_recientes)+' casos</p>'}).join('')+'</div>';
+  }
   $('dep').innerHTML=h;
 }
 
@@ -121,10 +130,10 @@ function municipios(){
   const ev=ms.filter(m=>m.p!=null).sort((a,b)=>b.p-a.p),n={ter:0,ama:0,sal:0};
   const sin=ms.filter(m=>m.p==null).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));ev.forEach(m=>n[nivel(m.p).k]++);
   let h='<div class="tit"><span class="paso">3</span><h3>Municipios de '+esc(t.nombre)+'</h3></div>'+
-  '<p class="exp">Cada municipio con el color de su aviso de la misma fecha. Sirve para ver dónde venía más fuerte el dengue dentro del departamento, no cómo está hoy.</p>'+
+  '<p class="exp">Cada municipio con su probabilidad de la misma semana. Muestra dónde era más probable el brote dentro del departamento.</p>'+
   '<span class="hz mun">'+esc(D.horizonte_mun)+'</span>';
   if(!ms.length){$('muni').innerHTML=h+'<p class="vacio">No hay municipios para mostrar.</p>';return}
-  const b=t.caja,pad=3,w=b[2]-b[0],hh=b[3]-b[1],escala=Math.max(w,hh)/560;
+  const b=t.caja,pad=6,w=b[2]-b[0],hh=b[3]-b[1],escala=Math.max(w,hh)/560;
   let svg='<svg id="smun" viewBox="'+(b[0]-pad)+' '+(b[1]-pad)+' '+(w+2*pad)+' '+(hh+2*pad)+'" style="max-height:540px" role="img" aria-label="Municipios de '+esc(t.nombre)+'">';
   for(const m of ms)svg+='<path d="'+m.d+'" data-id="'+m.cod+'" fill="'+nivel(m.p).c+'" stroke="#fff" stroke-width="'+(m.cod===marcado?3:1.4)+'" vector-effect="non-scaling-stroke"/>';
   const mk=ms.find(m=>m.cod===marcado);if(mk)svg+='<path d="'+mk.d+'" fill="none" stroke="'+C.pet+'" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/>';
@@ -144,7 +153,11 @@ function mostrar(e,texto){
   tip.textContent=texto;tip.style.display='block';
   tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-6)+'px';tip.style.top=(e.clientY+14)+'px';
 }
-function pintar(){mapa();ficha();municipios()}
+function guia(){
+  const t=T[sel],L=nivel(t.p);
+  if(window.guiaNivel)guiaNivel(t.p==null?'sin':L.k,t.nombre,t.p==null?'sin nivel calculado':'probabilidad '+L.t.toLowerCase()+' ('+pct(t.p)+')');
+}
+function pintar(){mapa();ficha();municipios();guia()}
 const m=$('mapa');
 m.addEventListener('mousemove',e=>{const id=e.target.dataset&&e.target.dataset.id;const t=id&&T[id];mostrar(e,t?t.nombre+' · '+pct(t.p):null)});
 m.addEventListener('mouseleave',()=>mostrar(null,null));

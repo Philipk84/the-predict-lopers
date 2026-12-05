@@ -1,8 +1,8 @@
-"""Riesgo en mi zona: mapa por departamento con ficha de sus municipios, en la misma fecha."""
+"""Riesgo en mi zona: mapa por departamento con ficha de sus municipios, la misma semana."""
 
 import json
 import sys
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
@@ -11,19 +11,23 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+from dengue_ruta import vista_mapa as vista
 from dengue_ruta.config import Paths
+from dengue_ruta.models.actual import DEPARTAMENTOS, DISTRITOS
 from dengue_ruta.vista_mapa import fecha
 from dengue_ruta.weeks import week_start_date
 
 PLANTILLA = Path(__file__).resolve().parents[1] / "mapa_ficha.html"
+GUIA = Path(__file__).resolve().parents[1] / "guia_dengue.html"
 INICIAL = "Valle del Cauca"
+ALTO = 3900  # mapa, ficha, municipios y guía en un solo bloque
 
 st.title("Riesgo de dengue en tu zona")
 
 paths = Paths()
 archivos = {
-    "departamentos": paths.gold / "actual" / "probabilidades_departamento.csv",
-    "brote": paths.gold / "brote" / "probabilidades_brote.csv",
+    "dep": paths.gold / "departamento" / "probabilidades_departamento.csv",
+    "mun": paths.gold / "brote" / "probabilidades_brote.csv",
     "mapa": paths.gold / "mapa" / "mapa_ligero.json",
 }
 faltan = [str(ruta.relative_to(paths.root)) for ruta in archivos.values() if not ruta.is_file()]
@@ -33,84 +37,117 @@ if faltan:
 
 
 @st.cache_data
-def preparar(version: tuple[float, ...]) -> tuple[str, dict]:
-    departamentos = pd.read_csv(archivos["departamentos"])
-    brote = pd.read_csv(archivos["brote"], dtype={"cod": str})
+def cargar(version: tuple[float, ...]) -> tuple[pd.DataFrame, pd.DataFrame, dict, pd.Series]:
+    dep = pd.read_csv(archivos["dep"], dtype={"cod": str})
+    mun = pd.read_csv(archivos["mun"], dtype={"cod": str})
     geo = json.loads(archivos["mapa"].read_text(encoding="utf-8"))
-
-    ano = int(brote["ano"].max())  # último aviso municipal disponible
-    semana = int(brote.loc[brote["ano"] == ano, "semana"].max())
-    ultimo = brote[(brote["ano"] == ano) & (brote["semana"] == semana)].set_index("cod")
-    corte = week_start_date(ano, semana) + timedelta(days=6)
-    # los departamentos se muestran en la misma semana que los municipios
-    actual = departamentos[
-        (departamentos["ano"] == ano) & (departamentos["semana"] == semana)
-    ].set_index("entidad")
-
-    territorios = []
-    for t in geo["territorios"]:
-        fila = actual.loc[t["nombre"]] if t["nombre"] in actual.index else None
-        territorios.append(
-            {
-                **t,
-                "p": None if fila is None else float(fila["probabilidad"]),
-                "casos_recientes": None if fila is None else int(fila["casos_recientes"]),
-                "limite": None if fila is None else float(fila["limite"]),
-                "casos_despues": None if fila is None else int(fila["casos_proximas_4"]),
-                "brote": None if fila is None else bool(fila["brote"]),
-            }
-        )
     nombres = pd.read_csv(paths.raw / "municipios" / "divipola.csv", dtype=str).set_index(
         "cod_mpio"
     )["nom_mpio"]
+    return dep, mun, geo, nombres
+
+
+def preparar(
+    dep: pd.DataFrame,
+    mun: pd.DataFrame,
+    geo: dict,
+    nombres: pd.Series,
+    corte: date,
+    revelar: bool,
+) -> str:
+    """Página del mapa con una sola semana para departamentos y municipios."""
+    por_dep = dep.set_index("territorio")
+    por_mun = mun.set_index("cod")
+    incluye: dict[str, list[dict]] = {}
+    for cod, distrito in DISTRITOS.items():  # los distritos cuentan dentro de su departamento
+        if cod in por_mun.index:
+            fila = por_mun.loc[cod]
+            incluye.setdefault(DEPARTAMENTOS[cod[:2]], []).append(
+                {
+                    "nombre": distrito,
+                    "p": float(fila["probabilidad"]),
+                    "casos_recientes": int(fila["casos_ultimas_4"]),
+                }
+            )
+    territorios = []
+    for t in geo["territorios"]:
+        fila = por_dep.loc[t["nombre"]] if t["nombre"] in por_dep.index else None
+        territorios.append(
+            {
+                **t,
+                "distrito": t["nombre"] == "Bogotá D.C.",
+                "incluye": incluye.get(t["nombre"], []),
+                "p": None if fila is None else float(fila["probabilidad"]),
+                "casos_recientes": None if fila is None else int(fila["casos_ultimas_4"]),
+                "limite": None if fila is None else float(fila["limite_ahora"]),
+                "en_brote": None if fila is None else bool(fila["en_brote_hoy"]),
+                "despues": None
+                if fila is None or not revelar
+                else {"casos": int(fila["casos_proximas_4"]), "brote": bool(fila["brote"])},
+            }
+        )
     municipios = [
         {
             **m,
-            "nombre": str(nombres.get(m["cod"], m["cod"])).title(),
-            "p": float(ultimo.at[m["cod"], "probabilidad"]) if m["cod"] in ultimo.index else None,
+            "nombre": str(nombres.get(m["cod"], m.get("nombre", m["cod"]))).title(),
+            "p": float(por_mun.at[m["cod"], "probabilidad"]) if m["cod"] in por_mun.index else None,
         }
         for m in geo["municipios"]
     ]
-    desde, hasta = (fecha(corte + timedelta(days=dias)) for dias in (1, 28))
+    aviso = f"del {fecha(corte + timedelta(days=1))} al {fecha(corte + timedelta(days=28))}"
     datos = {
         "ancho": geo["ancho"],
         "alto": geo["alto"],
         "territorios": territorios,
         "municipios": municipios,
+        "recuadro": geo.get("recuadro"),  # San Andrés y Providencia, fuera de escala
         "inicial": INICIAL,
-        "horizonte_dep": f"Departamental · del {desde} al {hasta}",
-        "horizonte_mun": f"Municipal · del {desde} al {hasta}",
-        "nota_sin_dep": "Bogotá no tiene población en riesgo de dengue y no se evalúa.",
+        "horizonte_dep": f"Departamental · {aviso}",
+        "horizonte_mun": f"Municipal · {aviso}",
+        "nota_sin_dep": (
+            "Bogotá D.C. tuvo muy pocos casos para evaluarla: casi no tiene población en riesgo "
+            "de dengue."
+        ),
     }
-    resumen = {"desde": desde, "hasta": hasta, "corte": fecha(corte)}
-    return PLANTILLA.read_text(encoding="utf-8").replace(
+    pagina = PLANTILLA.read_text(encoding="utf-8").replace(
+        "__GUIA__", GUIA.read_text(encoding="utf-8")
+    )
+    return pagina.replace(
         "__DATOS__", json.dumps(datos, ensure_ascii=False).replace("</", "<\\/")
-    ), resumen
+    )
 
 
-pagina, resumen = preparar(tuple(ruta.stat().st_mtime for ruta in archivos.values()))
-st.info(
-    f"Son predicciones de **{resumen['corte'][-4:]}**, no de hoy: lo que el modelo habría "
-    f"avisado el {resumen['corte']} y, en la ficha, lo que pasó después."
+dep, mun, geo, nombres = cargar(
+    tuple(ruta.stat().st_mtime for ruta in (*archivos.values(), PLANTILLA, GUIA))
 )
+st.info(vista.AVISO_DATOS)
+a, b = st.columns([3, 2])
+semanas = sorted({(int(x), int(s)) for x, s in zip(dep["ano"], dep["semana"], strict=True)})
+ano, semana = vista.elegir_semana(semanas, a)
+revelar = vista.interruptor_revelar(b)
+corte = week_start_date(ano, semana) + timedelta(days=6)
+
+
+def de_la_semana(tabla: pd.DataFrame) -> pd.DataFrame:
+    return tabla[(tabla["ano"] == ano) & (tabla["semana"] == semana)]
+
+
+pagina = preparar(de_la_semana(dep), de_la_semana(mun), geo, nombres, corte, revelar)
 st.markdown(
     f"Toca tu departamento en el mapa. El color muestra qué tan probable era un brote entre el "
-    f"**{resumen['desde']}** y el **{resumen['hasta']}**."
+    f"**{fecha(corte + timedelta(days=1))}** y el **{fecha(corte + timedelta(days=28))}**, con "
+    f"los casos reportados hasta el **{fecha(corte)}**."
 )
-components.html(pagina, height=1380, scrolling=True)
+if hasattr(st, "iframe"):  # Streamlit reciente: el bloque mide su propia altura
+    st.iframe(pagina, height="content")
+else:
+    components.html(pagina, height=ALTO, scrolling=True)
 st.caption(
-    "Contornos: geoBoundaries (DANE, 2020), CC BY 4.0. San Andrés y Providencia no aparecen en "
-    "el mapa."
+    "Contornos: geoBoundaries (DANE, 2020), CC BY 4.0. San Andrés y Providencia van en el recuadro "
+    "de abajo a la izquierda, ampliadas y fuera de escala."
 )
 
-st.subheader("Qué hacer en casa")
-cuidar, consultar = st.columns(2, gap="medium")
-cuidar.markdown(
-    "- Una vez por semana, vacía, lava y tapa tanques, baldes y floreros.\n"
-    "- No dejes llantas, botellas ni tapas donde se acumule agua de lluvia.\n"
-    "- Usa toldillo y repelente, sobre todo al amanecer y al atardecer."
-)
-consultar.error(
+st.error(
     "**Ve a urgencias** si alguien con fiebre tiene dolor fuerte en el abdomen, vómito que no "
     "para, sangrado de encías o nariz, o mucho decaimiento. Con fiebre, no tomes ibuprofeno ni "
     "aspirina sin indicación médica."

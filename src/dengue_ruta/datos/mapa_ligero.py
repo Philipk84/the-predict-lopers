@@ -7,6 +7,9 @@ exterior de sus municipios (los distritos como Santa Marta o Cali hacen parte de
 Los contornos se guardan ya proyectados como trazos SVG: la página los dibuja sin
 librerías de mapas.
 
+San Andrés y Providencia quedan lejos del continente: se dibujan ampliadas en un recuadro
+abajo a la izquierda (sobre el Pacífico, donde no hay territorio colombiano), fuera de escala.
+
 Uso: python -m dengue_ruta.datos.mapa_ligero  (requiere haber corrido datos.mapa)
 """
 
@@ -17,7 +20,7 @@ from collections import Counter, defaultdict
 
 from dengue_ruta.config import Paths
 from dengue_ruta.datos.mapa import polygons
-from dengue_ruta.models.actual import departamento
+from dengue_ruta.models.actual import DEPARTAMENTOS
 
 #: lon mínima, lon máxima, lat mínima, lat máxima (Colombia continental)
 LIMITES = (-79.2, -66.7, -4.35, 12.6)
@@ -27,6 +30,13 @@ CAPITAL = "Bogotá D.C."  # no es un departamento y no tiene población en riesg
 #: áreas del archivo de contornos que hoy hacen parte de un municipio. Mapiripana (Guainía)
 #: se sumó a Barrancominas al crearse ese municipio (ordenanza 248 de 2019)
 ANEXADAS = {"Mapiripana": "94343"}
+ISLAS = "88"  # Archipiélago de San Andrés, Providencia y Santa Catalina
+#: recuadro de las islas: lon mínima, lon máxima, lat mínima, lat máxima
+RECUADRO = (-79.15, -76.0, -4.25, -0.75)
+RECUADRO_TEXTO = "San Andrés y Providencia (fuera de escala)"
+AUMENTO = 9  # cada isla se amplía alrededor de su centro para que se pueda tocar
+#: dónde queda el centro de cada isla dentro del recuadro (lon, lat)
+POSICION_ISLA = {"88564": (-77.55, -1.95), "88001": (-77.55, -3.3)}
 
 Punto = tuple[float, float]
 
@@ -36,6 +46,18 @@ def in_frame(ring: list[Punto]) -> bool:
     lon = sum(p[0] for p in ring) / len(ring)
     lat = sum(p[1] for p in ring) / len(ring)
     return lon0 <= lon <= lon1 and lat0 <= lat <= lat1
+
+
+def enlarge(rings: list[list[Punto]], cod: str) -> list[list[Punto]]:
+    """La isla ampliada y movida a su lugar dentro del recuadro."""
+    largest = max(rings, key=area)
+    x = sum(p[0] for p in largest[:-1]) / (len(largest) - 1)
+    y = sum(p[1] for p in largest[:-1]) / (len(largest) - 1)
+    to_x, to_y = POSICION_ISLA[cod]
+    return [
+        [(round(to_x + AUMENTO * (a - x), 5), round(to_y + AUMENTO * (b - y), 5)) for a, b in ring]
+        for ring in rings
+    ]
 
 
 def edges(ring: list[Punto]):
@@ -192,10 +214,13 @@ def build(paths: Paths) -> dict:
             for polygon in polygons(original["geometry"])
             for ring in polygon
         ]
-        rings = [ring for ring in rings if in_frame(ring)]
+        cod = known["properties"]["cod"] or ANEXADAS.get(original["properties"]["shapeName"])
+        if cod and cod[:2] == ISLAS:
+            rings = enlarge(rings, cod)
+        else:
+            rings = [ring for ring in rings if in_frame(ring)]
         if rings:
-            name = original["properties"]["shapeName"]
-            shapes.append((known["properties"]["cod"] or ANEXADAS.get(name), rings))
+            shapes.append((cod, rings))
 
     kept = kept_points([ring for _, rings in shapes for ring in rings])
     by_code, loose = defaultdict(list), []
@@ -205,7 +230,7 @@ def build(paths: Paths) -> dict:
     if loose:
         raise ValueError("Hay contornos sin código: agréguelos a ANEXADAS.")
 
-    group_of = {cod: departamento(cod) or CAPITAL for cod in by_code}
+    group_of = {cod: DEPARTAMENTOS.get(cod[:2]) or CAPITAL for cod in by_code}
     municipios, grupos = [], defaultdict(list)
     for cod, rings in by_code.items():
         group = group_of[cod]
@@ -222,12 +247,26 @@ def build(paths: Paths) -> dict:
             {"nombre": name, "d": svg_path(loops), "caja": [min(xs), min(ys), max(xs), max(ys)]}
         )
 
+    rx0, ry0 = project((RECUADRO[0], RECUADRO[3]))
+    rx1, ry1 = project((RECUADRO[1], RECUADRO[2]))
+    for territory in territorios:
+        a0, b0, a1, b1 = territory["caja"]
+        inside = rx0 <= a0 and a1 <= rx1 and ry0 <= b0 and b1 <= ry1
+        if territory["nombre"] == DEPARTAMENTOS[ISLAS]:
+            if not inside:
+                raise ValueError("Una isla se sale de su recuadro.")
+        elif not (a1 < rx0 or a0 > rx1 or b1 < ry0 or b0 > ry1):
+            raise ValueError("El recuadro de las islas tapa parte del continente.")
+    recuadro = {"x": rx0, "y": ry0, "w": round(rx1 - rx0, 1), "h": round(ry1 - ry0, 1),
+                "texto": RECUADRO_TEXTO}  # fmt: skip
+
     ancho, alto = project((LIMITES[1], LIMITES[2]))
     target = paths.gold / "mapa" / "mapa_ligero.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
         json.dumps(
-            {"ancho": ancho, "alto": alto, "territorios": territorios, "municipios": municipios},
+            {"ancho": ancho, "alto": alto, "territorios": territorios, "municipios": municipios,
+             "recuadro": recuadro},
             ensure_ascii=False,
             separators=(",", ":"),
         ),

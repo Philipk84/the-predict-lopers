@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>/*__ESTILO__*/</style>
+</head>
+<body>
+<div class="wrap">
+<div class="fila">
+<div class="card">
+<div class="tit"><span class="paso">1</span><h3>Mapa de municipios</h3></div>
+<p class="exp" id="exp1"></p>
+<span class="hz mun" id="hz"></span>
+<svg id="mapa" style="max-height:640px;margin-top:10px" role="img" aria-label="Mapa de municipios"></svg>
+<div class="leg" id="leg"></div>
+</div>
+<div class="card">
+<div class="tit"><span class="paso">2</span><h3>Por dónde empezar</h3></div>
+<p class="exp" id="exp2"></p>
+<div class="lista" id="lista" style="max-height:660px"></div>
+</div>
+</div>
+<div class="card" id="ficha"></div>
+</div>
+<div class="tip" id="tip"></div>
+<script id="datos" type="application/json">__DATOS__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('datos').textContent);
+const SIN='#E4DCC8',PET='#075E59',TER='#CD3939';
+const M=D.municipios,porCod=Object.fromEntries(M.map(m=>[m.cod,m]));
+const $=id=>document.getElementById(id),tip=$('tip');
+const color=m=>m.k==null?SIN:D.leyenda[m.k][1];
+const pct=p=>p==null?'sin evaluar':Math.round(p*100)+' %';
+const num=n=>Number(n).toLocaleString('es-CO',{maximumFractionDigits:0});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nivel=p=>p>=.5?{t:'alta',c:TER}:p>=.25?{t:'media',c:'#F4C64F'}:{t:'baja',c:'#B8D6CA'};
+function caja(m){
+  if(m.b)return m.b;
+  const v=m.d.match(/-?\d+/g).map(Number);let b=[1e9,1e9,-1e9,-1e9];
+  for(let i=0;i+1<v.length;i+=2){b=[Math.min(b[0],v[i]),Math.min(b[1],v[i+1]),Math.max(b[2],v[i]),Math.max(b[3],v[i+1])]}
+  return m.b=b;
+}
+const union=ms=>ms.map(caja).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]);
+const vista=D.zoom&&M.length?union(M):[0,0,D.ancho,D.alto];
+const evaluados=M.filter(m=>m.p!=null).sort((a,b)=>b.p-a.p);
+let sel=evaluados.length?evaluados[0].cod:null;
+
+$('exp1').textContent=D.textos.exp1;
+$('exp2').textContent=D.textos.exp2;
+$('hz').textContent=D.textos.horizonte;
+$('leg').innerHTML=[...D.leyenda,['Sin evaluar o fuera del filtro',SIN]].map(([t,c])=>'<span><i style="background:'+c+'"></i>'+esc(t)+'</span>').join('');
+
+// nombres sin encimarse: primero los de mayor probabilidad
+function rotulos(ms,escala,tam){
+  const fs=tam*escala,puestos=[];let h='';
+  for(const m of [...ms].sort((a,b)=>(b.p??-1)-(a.p??-1))){
+    const w=m.n.length*fs*.56,r=[m.x-w/2,m.y-fs*.8,m.x+w/2,m.y+fs*.35];
+    if(puestos.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;
+    puestos.push(r);
+    h+='<text x="'+m.x+'" y="'+m.y+'" font-size="'+fs+'" text-anchor="middle" font-family="Nunito Sans, Segoe UI, sans-serif" font-weight="700" fill="#0f3431" stroke="#fff" stroke-width="'+(3*escala)+'" paint-order="stroke" stroke-linejoin="round" pointer-events="none">'+esc(m.n)+'</text>';
+  }
+  return h;
+}
+const dentro=(m,b)=>m.x>b[0]&&m.x<b[2]&&m.y>b[1]&&m.y<b[3];
+const caminos=(ms,ancho)=>ms.map(m=>'<path d="'+m.d+'" data-id="'+m.cod+'" fill="'+color(m)+'" stroke="#fff" stroke-width="'+ancho+'" vector-effect="non-scaling-stroke"/>').join('');
+const bordes=()=>D.territorios.map(t=>'<path d="'+t+'" fill="none" stroke="'+PET+'" stroke-width="1.2" vector-effect="non-scaling-stroke" pointer-events="none"/>').join('');
+const resalte=m=>m?'<path d="'+m.d+'" fill="none" stroke="'+PET+'" stroke-width="3.5" vector-effect="non-scaling-stroke" pointer-events="none"/>':'';
+const marco=(b,pad)=>(b[0]-pad)+' '+(b[1]-pad)+' '+(b[2]-b[0]+2*pad)+' '+(b[3]-b[1]+2*pad);
+
+function mapa(){
+  const escala=Math.max(vista[2]-vista[0],vista[3]-vista[1])/560;
+  const nombres=D.zoom?M:evaluados.slice(0,12);
+  const m=$('mapa');m.setAttribute('viewBox',marco(vista,6));
+  m.innerHTML=caminos(M,.5)+bordes()+resalte(porCod[sel])+rotulos(nombres,escala,11);
+}
+
+function lista(){
+  const top=evaluados.slice(0,D.primeros);
+  $('lista').innerHTML=top.length?top.map((m,i)=>'<div class="bar'+(m.cod===sel?' on':'')+'" data-cod="'+m.cod+'"><span title="'+esc(m.n+' ('+m.dep+')')+'">'+(i+1)+'. '+esc(m.n)+'</span><span><b style="width:'+Math.round(m.p*100)+'%;background:'+color(m)+'"></b></span><span>'+pct(m.p)+'</span></div>').join(''):'<p class="vacio">No hay municipios evaluados con estos filtros.</p>';
+  $('lista').querySelectorAll('.bar').forEach(el=>el.addEventListener('click',()=>elegir(el.dataset.cod)));
+}
+
+function curva(serie){
+  const W=560,H=150,L=34,R=10,T=10,B=24,n=serie.length;
+  const x=i=>L+(n>1?i/(n-1):0)*(W-L-R),y=v=>T+(1-v/100)*(H-T-B);
+  let d='',abierto=false;
+  serie.forEach((v,i)=>{if(v==null){abierto=false;return}d+=(abierto?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);abierto=true});
+  const v=serie[D.idx];
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Probabilidad semana a semana">'+
+  [0,50,100].map(t=>'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="'+(t===50?TER:'#075E5926')+'" stroke-dasharray="'+(t===50?'5 4':'0')+'"/><text x="'+(L-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t+'%</text>').join('')+
+  '<path d="'+d+'" fill="none" stroke="'+PET+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+  (v==null?'':'<circle cx="'+x(D.idx)+'" cy="'+y(v)+'" r="6" fill="'+'#F4C64F'+'" stroke="'+PET+'" stroke-width="2"/>')+
+  '<text x="'+L+'" y="'+(H-6)+'">'+esc(D.semanas[0])+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+esc(D.semanas[n-1])+'</text></svg>';
+}
+
+function ficha(){
+  const m=porCod[sel];
+  if(!m){$('ficha').innerHTML='<div class="tit"><span class="paso">3</span><h3>Ficha del municipio</h3></div><p class="vacio">No hay municipios evaluados con estos filtros.</p>';return}
+  const b=caja(m),cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,lado=Math.max(b[2]-b[0],b[3]-b[1],24)*1.8;
+  const zona=[cx-lado/2,cy-lado/2,cx+lado/2,cy+lado/2],escala=lado/520;
+  const vecinos=M.filter(v=>v.cod!==m.cod&&dentro(v,zona));
+  const svg='<svg id="zoom" viewBox="'+marco(zona,0)+'" style="max-height:440px;background:var(--crema);border-radius:12px" role="img" aria-label="'+esc(m.n)+' y sus vecinos">'+
+  '<g opacity=".45">'+caminos(M,1)+'</g>'+bordes()+
+  '<path d="'+m.d+'" fill="'+color(m)+'" stroke="'+PET+'" stroke-width="3.5" vector-effect="non-scaling-stroke"/>'+
+  rotulos(vecinos,escala,10)+
+  '<text x="'+m.x+'" y="'+m.y+'" font-size="'+(19*escala)+'" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="700" fill="'+PET+'" stroke="#fff" stroke-width="'+(4*escala)+'" paint-order="stroke" stroke-linejoin="round" pointer-events="none">'+esc(m.n)+'</text></svg>';
+  let h='<div class="tit"><span class="paso">3</span><h3>Ficha del municipio</h3></div>'+
+  '<p class="exp">Toca un municipio en el mapa o en la lista para cambiarla. Alrededor se ven sus vecinos.</p>'+
+  '<div class="mun" style="margin-top:8px"><div>'+svg+'</div><div>'+
+  '<h2>'+esc(m.n)+'</h2><p class="exp" style="margin:2px 0 6px">'+esc(m.dep)+'</p>';
+  if(m.p==null){
+    h+='<p style="font-size:15px">Sin evaluar: tuvo menos de 20 casos en el último año o quedó fuera del filtro. Eso no quiere decir que no haya riesgo.</p></div></div>';
+    $('ficha').innerHTML=h;atar();return;
+  }
+  const L=nivel(m.p),tope=Math.max(m.c4,m.lim)*1.15||1,pasa=m.c4>m.lim;
+  h+='<div class="dato"><p class="exp" style="margin:0">Probabilidad de brote en las 4 semanas siguientes</p><p class="big">'+pct(m.p)+'</p><span class="pill" style="background:'+L.c+';color:'+(L.t==='alta'?'#fff':'#0f3431')+'">Probabilidad '+L.t+'</span></div>'+
+  '<div class="dato"><p class="exp" style="margin:0">Casos de las últimas 4 semanas frente al límite de lo esperado (la raya)</p>'+
+  '<div class="meter"><b style="width:'+Math.min(100,m.c4/tope*100)+'%;background:'+(pasa?TER:'#B8D6CA')+'"></b><s style="left:'+Math.min(99,m.lim/tope*100)+'%"></s></div>'+
+  '<p style="margin:0;font-size:15px"><b>'+num(m.c4)+'</b> casos · límite '+num(m.lim)+' · '+(m.hoy?'<b style="color:'+TER+'">ya en brote esa semana</b>':'aún sin brote')+'</p></div>';
+  if(D.revelar){
+    const r=D.leyenda[m.k];
+    h+='<div class="dato"><p class="exp" style="margin:0">Lo que pasó después</p><div class="cifras"><div class="cifra"><p>Casos en las 4 semanas siguientes</p><b>'+num(m.des)+'</b></div><div class="cifra"><p>Límite esperado</p><b>'+num(m.lim)+'</b></div><div class="cifra"><p>¿Hubo brote?</p><b>'+(m.br?'Sí':'No')+'</b></div></div><span class="pill" style="background:'+r[1]+';color:'+(m.k===2||m.k===0?'#fff':'#0f3431')+'">'+esc(r[0])+'</span></div>';
+  }
+  h+='<div class="dato"><p class="exp" style="margin:0">Qué hacer</p><p style="margin:4px 0 0;font-size:15px">'+esc(D.acciones[L.t])+'</p></div></div></div>'+
+  '<div class="dato" style="margin-top:12px"><p class="exp" style="margin:0 0 6px">Probabilidad que dio el modelo cada semana de '+esc(D.ano)+'. El punto amarillo es la fecha elegida; la raya roja, el 50 %.</p>'+curva(m.s)+'</div>';
+  $('ficha').innerHTML=h;atar();
+}
+
+function mostrar(e,texto){
+  if(!texto){tip.style.display='none';return}
+  tip.textContent=texto;tip.style.display='block';
+  tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-6)+'px';tip.style.top=(e.clientY+14)+'px';
+}
+function sobre(svg){
+  svg.addEventListener('mousemove',e=>{const m=porCod[e.target.dataset&&e.target.dataset.id];mostrar(e,m?m.n+' · '+pct(m.p):null)});
+  svg.addEventListener('mouseleave',()=>mostrar(null,null));
+  svg.addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.id;if(c)elegir(c)});
+}
+function atar(){const z=$('zoom');if(z)sobre(z)}
+function elegir(cod){sel=cod;mostrar(null,null);mapa();lista();ficha()}
+sobre($('mapa'));
+mapa();lista();ficha();
+}
+</script>
+</body>
+</html>

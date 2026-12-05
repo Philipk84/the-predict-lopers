@@ -8,7 +8,7 @@ Generado por `python -m dengue_ruta.models.brote`.
 ## Datos y decisiones
 
 - Se suman dengue (210) y dengue grave (220).
-- Histórico 4hyg-wa9d hasta 2022; wns8-p38i desde 2023. Ambos coinciden en 2022.
+- Histórico 4hyg-wa9d hasta 2022; wns8-p38i desde 2023. En 2022, que está en los dos, suman los mismos casos (comparación en data/raw/municipios/cruce_2022.json).
 - Semana sin registro = 0 casos.
 - Se descartan códigos sin municipio en DIVIPOLA (desconocido o exterior).
 - Canal: media geométrica de la misma ventana en los 5 años anteriores; límite = límite superior del IC 95 %. No se excluyen años epidémicos.
@@ -65,7 +65,7 @@ Generado por `python -m dengue_ruta.models.brote`.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | sigue_en_brote | 0.824 | 0.874 | 0.93 | 0.734 | 0.786 | 0.226 | 0.25 |
 | cerca_del_limite | 0.836 | 0.89 | 0.916 | 0.757 | 0.81 | 0.278 | 0.337 |
-| logistica | 0.883 | 0.914 | 0.961 | 0.778 | 0.833 | 0.353 | 0.393 |
+| logistica | 0.883 | 0.914 | 0.96 | 0.778 | 0.833 | 0.353 | 0.393 |
 | bosque | 0.917 | 0.934 | 0.994 | 0.793 | 0.849 | 0.481 | 0.447 |
 | boosting | 0.919 | 0.936 | 0.993 | 0.797 | 0.853 | 0.495 | 0.457 |
 

@@ -1,0 +1,88 @@
+{
+  "fuente": "SIVIGILA en datos.gov.co (wns8-p38i y 4hyg-wa9d), 2007-2024",
+  "elegido": "bosque",
+  "aviso_desde": 0.5,
+  "territorios": 32,
+  "filas": {
+    "entrenamiento": 17756,
+    "prueba": 3200
+  },
+  "frecuencia_brote_prueba": 0.423,
+  "prueba_2023_2024": [
+    {
+      "modelo": "sigue_en_brote",
+      "precision_promedio": 0.936,
+      "auc": 0.949,
+      "aciertos_de_los_avisos": 0.865,
+      "brotes_detectados": 0.849,
+      "nuevos_precision_promedio": 0.371
+    },
+    {
+      "modelo": "cerca_del_limite",
+      "precision_promedio": 0.947,
+      "auc": 0.96,
+      "aciertos_de_los_avisos": 0.87,
+      "brotes_detectados": 0.869,
+      "nuevos_precision_promedio": 0.539
+    },
+    {
+      "modelo": "bosque",
+      "precision_promedio": 0.96,
+      "auc": 0.968,
+      "aciertos_de_los_avisos": 0.924,
+      "brotes_detectados": 0.829,
+      "nuevos_precision_promedio": 0.59
+    }
+  ],
+  "por_nivel": [
+    {
+      "modelo": "departamento",
+      "precision_promedio": 0.96,
+      "auc": 0.968,
+      "aciertos_de_los_avisos": 0.924,
+      "brotes_detectados": 0.829,
+      "nuevos_precision_promedio": 0.59
+    },
+    {
+      "modelo": "municipio",
+      "precision_promedio": 0.9,
+      "auc": 0.931,
+      "aciertos_de_los_avisos": 0.844,
+      "brotes_detectados": 0.752,
+      "nuevos_precision_promedio": 0.478
+    }
+  ],
+  "calibracion": [
+    {
+      "probabilidad_dada": "0-10 %",
+      "casos": 1232,
+      "promedio_dado": 0.03,
+      "brotes_reales": 0.01
+    },
+    {
+      "probabilidad_dada": "10-25 %",
+      "casos": 367,
+      "promedio_dado": 0.17,
+      "brotes_reales": 0.17
+    },
+    {
+      "probabilidad_dada": "25-50 %",
+      "casos": 386,
+      "promedio_dado": 0.38,
+      "brotes_reales": 0.41
+    },
+    {
+      "probabilidad_dada": "50-75 %",
+      "casos": 270,
+      "promedio_dado": 0.63,
+      "brotes_reales": 0.76
+    },
+    {
+      "probabilidad_dada": "75-100 %",
+      "casos": 945,
+      "promedio_dado": 0.9,
+      "brotes_reales": 0.97
+    }
+  ],
+  "brier": 0.0737
+}
