@@ -15,6 +15,17 @@ Las copias del repositorio se descargaron el 4 de diciembre de 2026.
 - Comprobación: 2022 está en ambos conjuntos y suma lo mismo, 67.031 casos
 - Se descartan 11.413 casos sin municipio identificado (0,7 %)
 
+### SIVIGILA: microdatos de dengue de 2025 (Portal Sivigila)
+
+- <https://portalsivigila.ins.gov.co/Paginas/Buscador.aspx>, evento 210, año 2025 (descarga manual)
+- Comando: `python -m dengue_ruta.extract.microdatos Datos_2025_210.xlsx`
+- En el repo solo quedan los conteos por semana y municipio
+  (`data/raw/municipios/dengue_municipios_2025.csv`); el archivo con un registro por persona no
+- 120.564 registros; se omiten 281 de personas contagiadas en el exterior: 120.283 casos.
+  No incluye dengue grave (220)
+- No se pudo cruzar con datos.gov.co en un año común. Hasta la semana 47 el archivo suma unos
+  109.600 casos de dengue y el boletín 47 de 2026 informa 116.392 (210 y 220) para 2025
+
 ### DIVIPOLA: códigos y coordenadas de municipios
 
 - <https://www.datos.gov.co/d/gdxc-w37w> (DANE). En el repo: `data/raw/municipios/divipola.csv`

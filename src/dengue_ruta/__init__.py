@@ -1,1 +1,1 @@
-"""DengueRuta: orientación a pacientes y preparación de una IPS ante dengue en Cali."""
+"""GeoVital: alerta de brotes de dengue en Colombia y orientación de gravedad."""

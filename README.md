@@ -6,8 +6,8 @@ Hackathon Loka × WIE ICESI 2026. **Alerta temprana de brotes de dengue en Colom
 secretaría de salud a decidir dónde actuar primero, estimando qué territorios superarán lo
 esperado en las 4 semanas siguientes a una fecha.
 
-> Los mapas usan datos de **2023 y 2024**. Los datos abiertos de SIVIGILA (datos.gov.co) no
-> tienen casos por municipio de 2025 ni de 2026, así que la página web no muestra la situación de hoy.
+> Los mapas usan datos de **2023 a 2025**. No encontramos casos por municipio de 2026, así que
+> los mapas no muestran la situación de hoy.
 
 > Prototipo de hackathon. No es un sistema oficial de vigilancia ni un dispositivo médico.
 
@@ -70,8 +70,8 @@ y mostrarlo de forma que una secretaría sepa por dónde empezar?**
 
 ### Alcance y límites
 
-- Datos públicos de SIVIGILA 2007-2024. datos.gov.co no tiene casos por municipio de 2025 ni
-  2026: se demuestra con 2023 y 2024.
+- Datos públicos de SIVIGILA 2007-2025. No hay casos por municipio de 2026: los mapas se
+  demuestran con 2023 a 2025.
 - «Brote» es una definición del proyecto, no la clasificación oficial del INS.
 - No usa clima ni población (se probaron y no mejoraron), y supone que los reportes llegan a tiempo.
 - El preaviso a una IPS quedó fuera del alcance: el equipo decidió no abrir más soluciones.
@@ -87,8 +87,8 @@ La página web tiene un inicio que explica qué es y lleva a cada tipo de usuari
 | **Por departamento** | Secretarías de salud e IPS | Probabilidad de brote por **departamento** (32) en la semana elegida y, si se pide, lo que pasó después y los aciertos en los dos niveles |
 | **Por municipio** | Secretarías de salud e IPS | Probabilidad por **municipio** en la misma semana, y lo que pasó después |
 
-Las tres páginas de mapa comparten la semana elegida (de 2023 o 2024; empieza en la última con
-resultado conocido, el aviso del 30 nov 2024) y el interruptor «Mostrar lo que pasó después».
+Las tres páginas de mapa comparten la semana elegida (de 2023 a 2025; empieza en la última con
+resultado conocido, el aviso del 6 dic 2025) y el interruptor «Mostrar lo que pasó después».
 
 **Misma fuente y misma regla en los dos niveles.** Los casos de cada departamento son la suma
 de los de sus municipios; los distritos (Barranquilla, Cartagena, Santa Marta, Cali y
@@ -166,7 +166,19 @@ tuvieron brote en las 4 semanas siguientes:
 | "El que ya está cerca del límite" | 43 | 17 |
 | **Bosque aleatorio (el que usamos)** | **48** | **21** |
 
-2023 y 2024 fueron años de mucho dengue: en un año tranquilo habrá menos aciertos.
+2023 y 2024 fueron años de mucho dengue.
+
+**Prueba extra con 2025**, un año mucho más tranquilo (brote en 15 % de las filas) que no se usó
+para entrenar ni elegir nada:
+
+| Municipios, 2025 | Precisión promedio | De cada 50 marcados | Precisión en brotes nuevos |
+| --- | ---: | ---: | ---: |
+| Sigue en brote | 0,60 | 32 | 0,14 |
+| Cerca del límite | 0,64 | 33 | 0,20 |
+| **Bosque aleatorio** | **0,79** | **40** | **0,39** |
+
+Por departamento en 2025 se cumplió el 85 % de los avisos y se avisó el 82 % de los brotes
+(regla «cerca del límite»: 76 % y 84 %).
 
 **Los dos niveles con la misma vara** (prueba 2023-2024, aviso = probabilidad de 50 % o más):
 
@@ -191,12 +203,6 @@ acierta más en sus avisos pero avisa menos brotes. Detalle en
   (83 % frente a 87 %).
 - **Boosting:** empata con el bosque (0,90) pero es más complejo de ajustar y explicar; la regla
   fijada antes de la prueba elige el más simple a menos de 0,01.
-
-**Con 2026** (74 predicciones que el modelo no vio, boletines 39 y 43): se cumplieron 21 de 25
-avisos y se detectaron 21 de 26 brotes. La regla simple logró 22 de 26 y 22 de 26: **en 2026 el
-modelo no la superó**. Las cifras del INS aún cambian y mueven el resultado.
-
-La validación con 2026 usa el aviso hecho con el boletín del INS, por departamento y distrito.
 
 **Clima y población:** se probaron en la alerta municipal y no la mejoraron (la mejor versión
 subió 0,001 en precisión promedio, y se pedía 0,010).
@@ -239,14 +245,14 @@ modelo se equivoca menos al avisar, pero avisa algo menos brotes. Su calibració
 razonable, aunque entre 50 y 75 % se queda corto (hubo brote el 76 % de las veces).
 
 El valor del modelo está sobre todo en los municipios y en los brotes que empiezan, que es donde
-una secretaría necesita anticiparse. 2023 y 2024 fueron años de mucho dengue; en un año tranquilo
-todas las alternativas acertarán menos.
+una secretaría necesita anticiparse. En 2025, un año tranquilo,
+todas las alternativas acertaron menos y la ventaja del bosque por municipio fue mayor.
 
 ## De los datos crudos a la página web
 
 | Paso | Qué se hace | Código | Resultado |
 | --- | --- | --- | --- |
-| Fuente | Casos semanales de dengue (210) y dengue grave (220) por municipio, SIVIGILA en datos.gov.co, 2007-2024; DIVIPOLA; contornos geoBoundaries | `extract/sivigila_municipios.py`, `extract/limites.py` | `data/raw/municipios/`, `data/raw/mapa/` (cada archivo con su `.fuente.json`) |
+| Fuente | Casos semanales de dengue (210) y dengue grave (220) por municipio: datos.gov.co (2007-2024) y microdatos del Portal Sivigila (2025, solo dengue 210); DIVIPOLA; contornos geoBoundaries | `extract/sivigila_municipios.py`, `extract/microdatos.py`, `extract/limites.py` | `data/raw/municipios/`, `data/raw/mapa/` (cada archivo con su `.fuente.json`) |
 | Limpieza | Se suman los dos eventos; 2022 sale del histórico y 2023-2024 del reciente (en 2022 los dos suman lo mismo: `cruce_2022.json`); semana sin registro = 0; se descartan códigos sin municipio en DIVIPOLA (11.413 casos); falla si hay duplicados | `datos/municipios.py` (lista `DECISIONES`) | Tabla municipio × semana |
 | Integración | Canal endémico (5 años anteriores), regla de brote y variables; departamentos = suma de sus municipios con la misma regla; contornos cruzados con DIVIPOLA por nombre y ubicación (1.121 de 1.122) | `datos/municipios.py`, `models/departamento.py`, `datos/mapa.py`, `datos/mapa_ligero.py` | `brote/municipio_semana.csv.gz`, contornos |
 | Modelo y tabla final | Bosque aleatorio entrenado 2012-2022, probado 2023-2024, en los dos niveles | `models/brote.py`, `models/departamento.py` | `data/gold/brote/`, `data/gold/departamento/`, `data/gold/mapa/` con sus informes `.md` |
@@ -257,9 +263,11 @@ tabla: [docs/diccionario_de_datos.md](docs/diccionario_de_datos.md).
 
 ## Problemas que encontramos y cómo los resolvimos
 
-Cifras de calidad de la tabla municipal (`data/gold/brote/metricas_brote.json`): 1.633.863 casos
-de entrada; 11.413 sin municipio válido (0,7 %, descartados); 0 duplicados; 0 semanas
-inválidas; 1.622.450 casos en la tabla final, de 1.078 municipios y 939 semanas.
+Cifras de calidad de la tabla municipal (`data/gold/brote/metricas_brote.json`): 1.754.146 casos
+en los archivos crudos; 11.413 sin municipio válido (0,7 %) y 2 de municipios que solo aparecen en
+2025, descartados; 0 duplicados; 0 semanas inválidas; 1.742.731 casos en la tabla final, de 1.078
+municipios y 992 semanas (2007-2025). El proceso completo, año por año:
+[docs/limpieza_de_datos.md](docs/limpieza_de_datos.md).
 
 | Problema | Cómo lo resolvimos |
 | --- | --- |
@@ -274,7 +282,8 @@ inválidas; 1.622.450 casos en la tabla final, de 1.078 municipios y 939 semanas
 | Nuevo Belén de Bajirá (Chocó) no tiene contorno en la fuente | Aparece en las tablas; el mapa lo indica en su nota |
 | San Andrés y Providencia quedan lejos y casi no se ven | Van en un recuadro ampliado; una prueba verifica que no tape el continente |
 | Los contornos completos pesan demasiado para la página web | Cada tramo de límite se simplifica una sola vez para los dos vecinos (`mapa_ligero.json`) |
-| Los datos abiertos por municipio llegan solo hasta 2024 | La página web trabaja con 2023 y 2024 y lo dice en cada mapa; no muestra la situación de hoy |
+| datos.gov.co llega solo hasta 2024 por municipio | 2025 se arma contando los microdatos del Portal Sivigila (`extract/microdatos.py`); al repositorio solo pasan los conteos |
+| Belén de Bajirá cambió de código (27086 hasta 2023, 27493 desde 2024) | **Sin resolver:** se descartan 94 casos del código viejo y el municipio nuevo queda sin historia, así que sus brotes no son confiables |
 | Municipios con muy pocos casos dan brotes por azar | Solo se evalúan los que tienen 20 o más casos en el último año |
 
 ## Instalación y ejecución
@@ -358,6 +367,7 @@ Los pasos, por si se quieren correr uno a uno:
 ```powershell
 python -m dengue_ruta.extract.sivigila_municipios   # casos 2007-2024, coordenadas y cruce_2022.json
 python -m dengue_ruta.extract.limites               # contornos municipales
+python -m dengue_ruta.extract.microdatos ARCHIVO.xlsx  # opcional: 2025 desde los microdatos descargados
 python -m dengue_ruta.models.brote                  # municipios: entrena y compara (unos 2 min)
 python -m dengue_ruta.datos.mapa                    # cruza contornos con códigos DIVIPOLA
 python -m dengue_ruta.datos.mapa_ligero             # contornos del mapa
@@ -365,8 +375,7 @@ python -m dengue_ruta.models.departamento           # departamentos: suma de mun
 python -m dengue_ruta.models.actual                 # opcional: contraste con el boletín INS 2026
 ```
 
-`models.actual` ya no alimenta ningún mapa; queda como contraste con el boletín y para la
-validación con 2026. Usa `data/raw/boletin/boletin_2026_se47_tabla13.csv`, que ya está en el
+`models.actual` es un análisis aparte con el boletín del INS: la app no lo muestra. Usa `data/raw/boletin/boletin_2026_se47_tabla13.csv`, que ya está en el
 repositorio. Para volver a extraerlo, descargue el boletín de la semana 47 del INS y ejecute
 `python -m dengue_ruta.extract.boletin RUTA_DEL_PDF` (necesita `pdftotext`, incluido en Git
 para Windows).
@@ -409,6 +418,7 @@ tests/                Chequeos de datos, modelos y páginas
 | Fuente | Uso |
 | --- | --- |
 | SIVIGILA (INS), datos.gov.co `4hyg-wa9d` y `wns8-p38i` | Casos semanales de dengue por municipio, 2007-2024 |
+| Portal Sivigila (INS), microdatos 2025 del evento 210 | Casos por municipio de 2025 |
 | Boletín Epidemiológico Semanal 47 de 2026 (INS), tabla 13 | Solo contraste (`models.actual`); no alimenta los mapas |
 | DIVIPOLA (DANE), datos.gov.co `gdxc-w37w` | Códigos, nombres y coordenadas |
 | geoBoundaries ADM2 (límites DANE 2020, CC BY 4.0) | Contornos municipales |
@@ -481,8 +491,8 @@ equipo decidió no abrir más soluciones.
 ## Límites
 
 - La alerta no usa clima ni población: se probaron y no mejoraron ([detalle](docs/modelos.md)).
-- Los datos abiertos por municipio de datos.gov.co llegan hasta 2024: los mapas no muestran la
-  situación de hoy. El portal del INS tiene microdatos de 2025 que todavía no usamos.
+- Los mapas llegan a 2025 y no muestran la situación de hoy. 2025 solo incluye dengue (210):
+  falta dengue grave (220), cerca del 1 % de los casos.
 - Las cifras de 2026 son preliminares.
 - Un departamento en rojo no significa que todos sus municipios lo estén.
 - Los municipios con menos de 20 casos en el último año no se evalúan (gris en el mapa).
@@ -492,7 +502,8 @@ equipo decidió no abrir más soluciones.
 
 ## Documentos
 
-[Diseño](docs/arquitectura.md) · [Modelos](docs/modelos.md) ·
+[Limpieza de datos](docs/limpieza_de_datos.md) · [Diseño](docs/arquitectura.md) ·
+[Modelos](docs/modelos.md) ·
 [Datos](docs/diccionario_de_datos.md) · [Fuentes](docs/fuentes.md) ·
 [Definición inicial del proyecto](docs/DengueRuta-definicion-del-proyecto.md) ·
 [Reparto del trabajo](docs/plan_equipo.md)

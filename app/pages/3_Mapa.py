@@ -43,7 +43,7 @@ PRIMEROS = 50
 sesion.exigir()
 st.title("Aviso de brote por municipio")
 st.caption(
-    "Elige una semana de 2023 o 2024 y mira qué municipios habría marcado el modelo. Luego "
+    "Elige una semana de 2023 a 2025 y mira qué municipios habría marcado el modelo. Luego "
     "activa «Mostrar lo que pasó después» para comparar con lo que de verdad ocurrió."
 )
 
@@ -61,7 +61,7 @@ def cargar(ruta: str, version: float) -> pd.DataFrame:
 @st.cache_resource(show_spinner="Cargando los casos semanales por municipio...")
 def casos_semanales() -> tuple[fuente.Series, dict[str, int]]:
     """Casos semanales de todos los municipios, leídos una sola vez (unos 1,3 s)."""
-    series, _ = fuente.load(Paths().raw)
+    series, _ = fuente.load(Paths().raw, fuente.ANO_MAPA)
     return series, {c: i for i, c in enumerate(series.municipios["cod"])}
 
 
@@ -277,6 +277,7 @@ with st.expander("Qué tan bien funciona y dónde falla"):
     prueba = {fila["modelo"]: fila for fila in metricas["prueba_2023_2024"]}
     modelo = prueba[metricas["elegido"]]
     regla = prueba["cerca_del_limite"]
+    extra = {fila["modelo"]: fila for fila in metricas["prueba_2025"]}
     st.markdown(
         f"En la prueba 2023-2024, de cada 50 municipios marcados tuvieron brote "
         f"**{modelo['aciertos_top50'] * 50:.0f}** con el modelo y "
@@ -286,7 +287,10 @@ with st.expander("Qué tan bien funciona y dónde falla"):
         f"**{regla['nuevos_aciertos_top50'] * 50:.0f}**.\n\n"
         "- Los brotes que apenas empiezan son los más difíciles: muchos de esos avisos no se "
         "cumplen.\n"
-        "- 2023 y 2024 fueron años de mucho dengue; en un año tranquilo habrá menos aciertos.\n"
+        "- 2023 y 2024 fueron años de mucho dengue. En 2025, más tranquilo y sin usarlo para "
+        "entrenar ni elegir, de cada 50 marcados tuvieron brote "
+        f"**{extra[metricas['elegido']]['aciertos_top50'] * 50:.0f}** frente a "
+        f"**{extra['cerca_del_limite']['aciertos_top50'] * 50:.0f}** con la regla simple.\n"
         "- «Brote» es una definición de este proyecto, no la clasificación oficial del INS.\n"
         "- No usa población ni clima.\n"
         "- Supone que los casos llegan sin retraso; en la práctica los reportes tardan."

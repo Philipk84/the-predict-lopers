@@ -5,6 +5,7 @@ Protocolo (fijado antes de mirar la prueba):
 - Desarrollo: entrenar 2012-2021 y elegir con 2022 (precisión promedio).
 - Elección: el más simple a menos de 0,01 del mejor.
 - Prueba: 2023-2024, reentrenando con 2012-2022. No se usa para elegir.
+- Prueba extra: 2025, con ese mismo modelo y sin cambiar nada.
 
 Uso: python -m dengue_ruta.models.brote
 """
@@ -131,7 +132,7 @@ def rounded(rows: dict) -> list[dict]:
 
 
 def run(paths: Paths) -> dict:
-    series, quality = datos.load(paths.raw)
+    series, quality = datos.load(paths.raw, datos.ANO_MAPA)
     table = datos.build_table(series)
     variables = table.attrs["variables"]
 
@@ -147,8 +148,14 @@ def run(paths: Paths) -> dict:
         higher_is_better=True,
     )
 
-    train, test = split(table, 2012, 2022), split(table, 2023, 2024)
-    scores = predict(train, test, variables)
+    train = split(table, 2012, 2022)
+    mapa = split(table, 2023, datos.ANO_MAPA)  # semanas que muestran las páginas
+    todos = predict(train, mapa, variables)
+    en_prueba = (mapa["ano_fin"] <= 2024).to_numpy()
+    en_extra = (mapa["ano"] == datos.ANO_MAPA).to_numpy()
+    test, extra = mapa[en_prueba], mapa[en_extra]
+    scores = {name: score[en_prueba] for name, score in todos.items()}
+    results_extra = {name: evaluate(extra, score[en_extra]) for name, score in todos.items()}
     results = {name: evaluate(test, score) for name, score in scores.items()}
     by_year = {
         year: {
@@ -182,6 +189,8 @@ def run(paths: Paths) -> dict:
         "elegido": chosen,
         "desarrollo_2022": rounded(development),
         "prueba_2023_2024": rounded(results),
+        "prueba_2025": rounded(results_extra),
+        "frecuencia_brote_2025": round(float(extra["brote"].mean()), 3),
         "por_ano": {year: rounded(values) for year, values in by_year.items()},
         "ic95_diferencia_precision_promedio": intervals,
         "calibracion": reliability,
@@ -195,8 +204,8 @@ def run(paths: Paths) -> dict:
     )
     columns = ["cod", "ano", "semana", "casos_ultimas_4", "limite", "en_brote_hoy",
                "casos_proximas_4", "brote"]
-    probabilities = test[columns].copy()
-    probabilities["probabilidad"] = np.round(scores[chosen], 3)
+    probabilities = mapa[[*columns, "ano_fin"]].copy()
+    probabilities["probabilidad"] = np.round(todos[chosen], 3)
     probabilities.merge(series.municipios, on="cod").to_csv(
         out / "probabilidades_brote.csv", index=False
     )
@@ -230,6 +239,14 @@ def run(paths: Paths) -> dict:
         "`sigue_en_brote`. `nuevos_*`: solo municipios que no estaban en brote.",
         "",
         *markdown(summary["prueba_2023_2024"]),
+    ]
+    report += [
+        "",
+        "## Prueba extra: 2025 (mismo modelo, año que no se usó para nada)",
+        "",
+        f"Brote en {summary['frecuencia_brote_2025']:.0%} de las filas.",
+        "",
+        *markdown(summary["prueba_2025"]),
     ]
     for year, rows in summary["por_ano"].items():
         report += ["", f"## Prueba {year}", "", *markdown(rows)]

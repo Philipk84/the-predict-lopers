@@ -211,6 +211,7 @@ st.dataframe(
 with st.expander("Cómo se calcula y qué tan bien funciona en los dos niveles"):
     nivel = {fila["modelo"]: fila for fila in metricas["por_nivel"]}
     d, m = nivel["departamento"], nivel["municipio"]
+    d25 = {fila["modelo"]: fila for fila in metricas["prueba_2025"]}[metricas["elegido"]]
     st.markdown(
         "- **Brote:** casos de 4 semanas por encima del límite esperado según los 5 años "
         "anteriores y al menos 5 casos. Es la misma regla para departamentos y municipios.\n"
@@ -221,86 +222,9 @@ with st.expander("Cómo se calcula y qué tan bien funciona en los dos niveles")
         f"de los avisos y se avisó el **{d['brotes_detectados']:.0%}** de los brotes.\n"
         f"- **Prueba 2023-2024, municipios:** **{m['aciertos_de_los_avisos']:.0%}** y "
         f"**{m['brotes_detectados']:.0%}**.\n"
-        "- En esos años hubo mucho dengue; en un año tranquilo habrá menos aciertos. "
-        "No usa clima ni población (se probaron en municipios y no mejoraron)."
+        "- **Prueba extra 2025, departamentos** (año más tranquilo, no usado para entrenar ni "
+        f"elegir): **{d25['aciertos_de_los_avisos']:.0%}** y "
+        f"**{d25['brotes_detectados']:.0%}**.\n"
+        "- No usa clima ni población (se probaron en municipios y no mejoraron)."
     )
     st.dataframe(pd.DataFrame(metricas["por_nivel"]).set_index("modelo"))
-
-st.subheader("Contraste con el boletín del INS (semana 46 de 2026)")
-contraste = paths.gold / "actual" / "probabilidades_actual.csv"
-if not contraste.is_file():
-    st.info("Falta el contraste. Ejecute: python -m dengue_ruta.models.actual")
-    st.stop()
-boletin = pd.read_csv(contraste)
-meta_boletin = json.loads(
-    (paths.gold / "actual" / "metricas_actual.json").read_text(encoding="utf-8")
-)
-ins_encima = boletin["situacion_ins"] == "Por encima"
-nuestra = boletin["en_brote_hoy"] == 1
-boletin["coincide"] = ins_encima == nuestra
-distintos = boletin[~boletin["coincide"]]
-
-st.markdown(
-    "Una misma pregunta, contestada por dos lados: **¿el territorio ya estaba por encima de "
-    "lo normal en la semana 46 de 2026?** A la izquierda, nuestra regla de brote aplicada a los "
-    "casos del boletín; arriba, la clasificación del INS."
-)
-cruce = pd.DataFrame(
-    {
-        "INS: por encima": [int((nuestra & ins_encima).sum()), int((~nuestra & ins_encima).sum())],
-        "INS: alerta o dentro": [
-            int((nuestra & ~ins_encima).sum()),
-            int((~nuestra & ~ins_encima).sum()),
-        ],
-    },
-    index=["Nuestra regla: por encima", "Nuestra regla: no"],
-)
-st.table(cruce)
-st.markdown(
-    f"**Coinciden {meta_boletin['coincide_con_ins']} de {len(boletin)} territorios.** Los "
-    f"{len(distintos)} que no coinciden van todos en la misma dirección: el INS los pone por "
-    "encima y nuestra regla no. La diferencia está en cómo se calcula «lo normal»: el INS usa su "
-    "propio canal endémico y nosotros, los años 2020 a 2024 sin el más alto (datos.gov.co no "
-    "tiene 2025). No es un error "
-    "del pronóstico: son dos definiciones distintas."
-)
-st.dataframe(
-    distintos.assign(
-        **{
-            "Según el INS": distintos["situacion_ins"],
-            "Casos semanas 43-46": distintos["casos_recientes"],
-        }
-    ).rename(columns={"entidad": "Territorio que no coincide"})[
-        ["Territorio que no coincide", "Según el INS", "Casos semanas 43-46"]
-    ],
-    hide_index=True,
-)
-with st.expander("Pronóstico del modelo del boletín para las semanas 47 a 50 (aparte)"):
-    validacion = json.loads(
-        (paths.gold / "actual" / "metricas_validacion_2026.json").read_text(encoding="utf-8")
-    )
-    en_2026 = {f["alternativa"]: f for f in validacion["total"] if f["casos"] == "todos"}
-    m26, s26 = en_2026[validacion["modelo"]], en_2026["cerca_del_limite"]
-    st.markdown(
-        "Esto es otra cosa: no dice cómo está el territorio, sino qué tan probable es un brote "
-        "en las 4 semanas siguientes. Este de las semanas 47 a 50 todavía no se puede "
-        f"comprobar.\n\nEl mismo método sí se probó con los boletines 39 y 43 de 2026: se "
-        f"cumplieron {m26['cumplidos']} de {m26['avisos']} avisos y se detectaron "
-        f"{m26['cumplidos']} de {m26['brotes']} brotes; la regla simple logró {s26['cumplidos']} "
-        f"de {s26['avisos']} y {s26['cumplidos']} de {s26['brotes']}. **En 2026 el modelo no la "
-        "superó.** Las cifras del INS aún cambian."
-    )
-    st.dataframe(
-        boletin.assign(Probabilidad=boletin["probabilidad"] * 100)
-        .rename(columns={"entidad": "Territorio", "situacion_ins": "Según el INS hoy"})[
-            ["Territorio", "Probabilidad", "Según el INS hoy"]
-        ],
-        hide_index=True,
-        column_config={"Probabilidad": st.column_config.NumberColumn(format="%.0f %%")},
-    )
-st.caption(
-    "Este contraste usa otra fecha y otra fuente que el resto de la página: los casos de "
-    "noviembre de 2026 del Boletín Epidemiológico del INS, que solo trae departamentos y cinco "
-    "distritos. Los mapas y el gráfico usan los casos por municipio de 2023 y 2024. Por eso "
-    "sirve para comparar con la clasificación oficial, no para medir aciertos."
-)

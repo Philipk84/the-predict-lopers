@@ -1,5 +1,5 @@
 {
-  "fuente": "SIVIGILA en datos.gov.co (wns8-p38i y 4hyg-wa9d), 2007-2024",
+  "fuente": "SIVIGILA: datos.gov.co (2007-2024) y microdatos del Portal Sivigila (2025)",
   "elegido": "bosque",
   "aviso_desde": 0.5,
   "territorios": 32,
@@ -32,6 +32,32 @@
       "aciertos_de_los_avisos": 0.924,
       "brotes_detectados": 0.829,
       "nuevos_precision_promedio": 0.59
+    }
+  ],
+  "prueba_2025": [
+    {
+      "modelo": "sigue_en_brote",
+      "precision_promedio": 0.857,
+      "auc": 0.97,
+      "aciertos_de_los_avisos": 0.728,
+      "brotes_detectados": 0.854,
+      "nuevos_precision_promedio": 0.31
+    },
+    {
+      "modelo": "cerca_del_limite",
+      "precision_promedio": 0.885,
+      "auc": 0.979,
+      "aciertos_de_los_avisos": 0.763,
+      "brotes_detectados": 0.843,
+      "nuevos_precision_promedio": 0.246
+    },
+    {
+      "modelo": "bosque",
+      "precision_promedio": 0.88,
+      "auc": 0.981,
+      "aciertos_de_los_avisos": 0.848,
+      "brotes_detectados": 0.818,
+      "nuevos_precision_promedio": 0.329
     }
   ],
   "por_nivel": [

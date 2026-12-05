@@ -24,7 +24,7 @@ with persona, st.container(border=True):
     st.markdown("#### Vivo en Colombia")
     st.markdown(
         "Quiero ver el riesgo de dengue que se estimó para mi departamento y mi municipio "
-        "(datos de 2024) y qué hacer en casa. Si ya me diagnosticaron, saber qué tan grave es."
+        "(2023 a 2025) y qué hacer en casa. Si ya me diagnosticaron, saber qué tan grave es."
     )
     st.page_link(
         "pages/5_Mapa_de_riesgo.py", label="Ver el riesgo en mi zona", icon=":material/map:"
@@ -47,11 +47,11 @@ with salud, st.container(border=True):
     )
     if sesion.persona():
         st.page_link(
-            "pages/4_Hoy.py", label="Aviso por departamento (2023 y 2024)", icon=":material/event:"
+            "pages/4_Hoy.py", label="Aviso por departamento (2023 a 2025)", icon=":material/event:"
         )
         st.page_link(
             "pages/3_Mapa.py",
-            label="Aviso por municipio (2023 y 2024)",
+            label="Aviso por municipio (2023 a 2025)",
             icon=":material/history:",
         )
     else:
@@ -76,13 +76,14 @@ st.markdown(
     "**Frente a lo que existe.** Hoy se sabe qué lugares **ya** pasaron su límite (el canal "
     "endémico). En la prueba con 2023 y 2024, de cada 50 municipios que marcó el modelo, 48 "
     "tuvieron brote, frente a 43 con solo el canal. Entre los que aún no estaban en brote, 21 "
-    "frente a 14: el modelo avisa antes, que es cuando más sirve."
+    "frente a 14: el modelo avisa antes, que es cuando más sirve. En 2025, un año mucho más "
+    "tranquilo que el modelo no había visto, fueron 40 frente a 33."
 )
 
 st.subheader("Antes de usarlo")
 st.markdown(
-    "- Los mapas usan datos de 2023 y 2024. Los datos abiertos de SIVIGILA (datos.gov.co) no "
-    "tienen casos por municipio de 2025 ni de 2026, así que no muestran la situación de hoy.\n"
+    "- Los mapas usan datos de 2023 a 2025. No encontramos casos por municipio de 2026, así "
+    "que no muestran la situación de hoy.\n"
     "- Es un prototipo hecho en un hackathon, no un sistema oficial de vigilancia.\n"
     "- «Brote» es una definición de este proyecto, no la clasificación oficial del INS.\n"
     "- No reemplaza una consulta médica. Si tienes fiebre, consulta. Ante una emergencia, "

@@ -60,7 +60,7 @@ def resultados():
     dep = paths.gold / "departamento" / "probabilidades_departamento.csv"
     if not dep.is_file():
         pytest.skip("Falta ejecutar python -m dengue_ruta.models.departamento")
-    series, _ = datos.load(paths.raw)
+    series, _ = datos.load(paths.raw, datos.ANO_MAPA)
     return pd.read_csv(dep, dtype={"cod": str}), series
 
 
@@ -77,6 +77,15 @@ def test_los_casos_publicados_coinciden_con_la_suma_municipal(resultados):
         assert fila.casos_proximas_4 == despues, fila.territorio
 
 
+def test_agregar_2025_no_cambia_los_datos_con_que_se_entreno(resultados):
+    antes, _ = datos.load(Paths().raw)
+    _, con_2025 = resultados
+    assert list(antes.municipios["cod"]) == list(con_2025.municipios["cod"])
+    n = len(antes.semanas)
+    assert (con_2025.casos[:, :n] == antes.casos).all()
+    assert set(con_2025.semanas["ano"].iloc[n:]) == {datos.ANO_MAPA}
+
+
 def test_departamentos_y_municipios_tienen_las_mismas_semanas(resultados):
     dep, _ = resultados
     ruta = Paths().gold / "brote" / "probabilidades_brote.csv"
@@ -89,7 +98,7 @@ def test_pagina_por_departamento_carga_y_permite_revelar():
     pagina = AppTest.from_file(str(ROOT / "app" / "pages" / "4_Hoy.py"), default_timeout=60)
     pagina.session_state["salud"] = SALUD
     assert not pagina.run().exception
-    assert "2023 y 2024" in pagina.info[0].value
+    assert "2023 a 2025" in pagina.info[0].value
     pagina.toggle(key="revelar").set_value(True).run()
     assert not pagina.exception
     assert any("Municipios: se cumplieron" in m.value for m in pagina.markdown)
@@ -99,16 +108,7 @@ def test_la_semana_inicial_es_la_ultima_con_resultado_conocido():
     pagina = AppTest.from_file(str(ROOT / "app" / "pages" / "4_Hoy.py"), default_timeout=60)
     pagina.session_state["salud"] = SALUD
     pagina.run()
-    assert pagina.select_slider(key="semana_aviso").value == "2024-48"
-
-
-def test_la_pagina_por_departamento_muestra_el_contraste_con_el_ins():
-    pagina = AppTest.from_file(str(ROOT / "app" / "pages" / "4_Hoy.py"), default_timeout=60)
-    pagina.session_state["salud"] = SALUD
-    assert not pagina.run().exception
-    texto = " ".join(m.value for m in pagina.markdown)
-    assert "Coinciden 32 de 37 territorios" in texto
-    assert any("otra fecha y otra fuente" in c.value for c in pagina.caption)
+    assert pagina.select_slider(key="semana_aviso").value == "2025-49"
 
 
 def test_el_grafico_marca_brote_con_la_misma_regla_que_el_modelo(resultados):
@@ -126,7 +126,7 @@ def test_el_grafico_marca_brote_con_la_misma_regla_que_el_modelo(resultados):
         assert departamento.hubo_brote(final["casos_4"], final["limite_4"]) == bool(fila.brote)
 
 
-def test_el_grafico_y_la_tabla_del_ins_cargan_con_lo_que_paso():
+def test_el_grafico_del_pais_carga_con_lo_que_paso():
     pagina = AppTest.from_file(str(ROOT / "app" / "pages" / "4_Hoy.py"), default_timeout=60)
     pagina.session_state["salud"] = SALUD
     pagina.run()
@@ -134,7 +134,6 @@ def test_el_grafico_y_la_tabla_del_ins_cargan_con_lo_que_paso():
     pagina.selectbox(key="grafico_territorio").set_value("Todo el país").run()
     assert not pagina.exception
     assert "Casos semanales y avisos" in [h.value for h in pagina.subheader]
-    assert pagina.table[0].value.to_numpy().sum() == 37
 
 
 def test_el_grafico_municipal_marca_brote_con_la_misma_regla_que_el_modelo():
@@ -143,7 +142,7 @@ def test_el_grafico_municipal_marca_brote_con_la_misma_regla_que_el_modelo():
     if not archivo.is_file():
         pytest.skip("Falta ejecutar python -m dengue_ruta.models.brote")
     mun = pd.read_csv(archivo, dtype={"cod": str})
-    series, _ = datos.load(paths.raw)
+    series, _ = datos.load(paths.raw, datos.ANO_MAPA)
     fila_de = {c: i for i, c in enumerate(series.municipios["cod"])}
     for fila in mun.sample(40, random_state=2).itertuples():
         i = fila_de[fila.cod]

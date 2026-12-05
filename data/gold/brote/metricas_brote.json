@@ -1,13 +1,14 @@
 {
   "calidad": {
-    "filas_entrada": 269391,
-    "casos_entrada": 1633863,
+    "filas_entrada": 288450,
+    "casos_entrada": 1754144,
     "casos_sin_municipio": 11413,
     "casos_semana_invalida": 0,
     "duplicados": 0,
     "municipios": 1078,
-    "semanas": 939,
-    "casos_salida": 1622450
+    "semanas": 992,
+    "casos_salida": 1742731,
+    "casos_municipios_nuevos": 2
   },
   "filas": {
     "entrenamiento": 197352,
@@ -121,6 +122,59 @@
       "nuevos_aciertos_top50": 0.43
     }
   ],
+  "prueba_2025": [
+    {
+      "modelo": "sigue_en_brote",
+      "precision_promedio": 0.595,
+      "auc": 0.893,
+      "aciertos_top50": 0.631,
+      "aciertos_avisos": 0.56,
+      "brotes_detectados": 0.63,
+      "nuevos_precision_promedio": 0.138,
+      "nuevos_aciertos_top50": 0.142
+    },
+    {
+      "modelo": "cerca_del_limite",
+      "precision_promedio": 0.64,
+      "auc": 0.914,
+      "aciertos_top50": 0.666,
+      "aciertos_avisos": 0.599,
+      "brotes_detectados": 0.674,
+      "nuevos_precision_promedio": 0.201,
+      "nuevos_aciertos_top50": 0.221
+    },
+    {
+      "modelo": "logistica",
+      "precision_promedio": 0.726,
+      "auc": 0.926,
+      "aciertos_top50": 0.742,
+      "aciertos_avisos": 0.63,
+      "brotes_detectados": 0.71,
+      "nuevos_precision_promedio": 0.255,
+      "nuevos_aciertos_top50": 0.251
+    },
+    {
+      "modelo": "bosque",
+      "precision_promedio": 0.788,
+      "auc": 0.944,
+      "aciertos_top50": 0.79,
+      "aciertos_avisos": 0.657,
+      "brotes_detectados": 0.74,
+      "nuevos_precision_promedio": 0.389,
+      "nuevos_aciertos_top50": 0.311
+    },
+    {
+      "modelo": "boosting",
+      "precision_promedio": 0.79,
+      "auc": 0.945,
+      "aciertos_top50": 0.794,
+      "aciertos_avisos": 0.662,
+      "brotes_detectados": 0.745,
+      "nuevos_precision_promedio": 0.393,
+      "nuevos_aciertos_top50": 0.319
+    }
+  ],
+  "frecuencia_brote_2025": 0.146,
   "por_ano": {
     "2023": [
       {
@@ -199,7 +253,7 @@
         "modelo": "logistica",
         "precision_promedio": 0.883,
         "auc": 0.914,
-        "aciertos_top50": 0.96,
+        "aciertos_top50": 0.961,
         "aciertos_avisos": 0.778,
         "brotes_detectados": 0.833,
         "nuevos_precision_promedio": 0.353,

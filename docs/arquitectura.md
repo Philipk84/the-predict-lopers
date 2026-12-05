@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  H["SIVIGILA por municipio 2007-2024"] --> T["datos/municipios.py: canal, regla y variables"]
+  H["SIVIGILA por municipio 2007-2025"] --> T["datos/municipios.py: canal, regla y variables"]
   T --> B["models/brote.py"] --> PM["Página Por municipio"]
   T --> D["models/departamento.py: suma de municipios"] --> PD["Página Por departamento"]
   B --> PR["Página Riesgo en mi zona"]
@@ -20,19 +20,19 @@ Todo se reconstruye con `dengue-ruta alerta` (con `--descargar` vuelve a bajar l
 - **Dos niveles, una sola fuente.** Los casos de cada departamento son la suma de los de sus
   municipios (los distritos cuentan dentro de su departamento; Bogotá D.C. va aparte). Así el
   mapa departamental no puede contradecir al municipal por usar otros datos.
-- **La misma semana en las tres páginas.** Se elige una semana de 2023 o 2024 y, si se pide, se
-  muestra lo que pasó después. No hay datos abiertos por municipio de 2025 ni de 2026.
+- **La misma semana en las tres páginas.** Se elige una semana de 2023 a 2025 y, si se pide, se
+  muestra lo que pasó después. 2025 sale de los microdatos; no hay casos por municipio de 2026.
 - **Las variables solo usan el pasado.** Una prueba cambia el futuro y comprueba que no varían.
-- **Se elige con 2022 y se prueba con 2023-2024.**
+- **Se elige con 2022 y se prueba con 2023-2024.** 2025 es una prueba extra.
 - **Una sola definición de "lo esperado" y de brote** para municipios y departamentos: los 5 años
   anteriores, sin excluir años epidémicos. `models/actual.py` (boletín INS 2026) usa otra
-  definición y ya no alimenta ningún mapa; queda solo como contraste.
+  definición; es un análisis aparte que la app no muestra.
 - **Contornos.** El archivo no trae códigos: se cruzan por nombre y ubicación (1.121 de 1.122;
   sin contorno, Nuevo Belén de Bajirá). Cada tramo de límite se simplifica una sola vez para los
   dos vecinos, así no quedan huecos; Mapiripana se une a Barrancominas, y San Andrés y
   Providencia van ampliadas en un recuadro.
 
-## Vistas Paciente e IPS
+## Vista Paciente y modelos del primer enfoque
 
 ```mermaid
 flowchart LR
@@ -61,7 +61,8 @@ flowchart LR
   piden cuenta (`acceso.py`); «Tengo dengue» y «Riesgo en mi zona» son públicos.
 - **La gravedad sale de reglas, no de un modelo.** El árbol sigue la guía de la OPS para quien ya
   tiene dengue; cada resultado muestra los motivos y las páginas. El Modelo A no interviene.
-- **El modelo se elige con 2023 y se evalúa con 2024.** Resultados: [modelos.md](modelos.md).
+- **El pronóstico de Cali (no se muestra) se elige con 2023 y se evalúa con 2024.** La alerta de
+  brotes se elige con 2022 (arriba). Resultados: [modelos.md](modelos.md).
 
 ## Límites conocidos
 
