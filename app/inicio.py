@@ -60,6 +60,13 @@ tres.markdown(
     "calcula qué tan probable es superar ese límite en las 4 semanas siguientes."
 )
 
+st.markdown(
+    "**Frente a lo que existe.** Hoy se sabe qué lugares **ya** pasaron su límite (el canal "
+    "endémico). En la prueba con 2023 y 2024, de cada 50 municipios que marcó el modelo, 48 "
+    "tuvieron brote, frente a 43 con solo el canal. Entre los que aún no estaban en brote, 21 "
+    "frente a 14: el modelo avisa antes, que es cuando más sirve."
+)
+
 st.subheader("Antes de usarlo")
 st.markdown(
     "- Los mapas usan datos de 2023 y 2024. Los datos abiertos de SIVIGILA (datos.gov.co) no "

@@ -13,11 +13,11 @@ Cifras de `python -m dengue_ruta.models.brote`; tabla completa en
 
 | Alternativa | Precisión promedio | De 50 marcados, con brote | Brotes nuevos (de 50) | Dónde falla |
 | --- | ---: | ---: | ---: | --- |
-| Sigue en brote | 0,80 | 43 | 14 | No puede anticipar lo que aún no empezó |
-| Cerca del límite | 0,82 | 43 | 17 | Solo mira al propio municipio |
-| Regresión logística | 0,86 | 46 | 19 | Relaciones simples: pierde frente a los árboles |
-| **Bosque aleatorio** | **0,90** | **48** | **21** | En brotes nuevos, 29 de 50 avisos no se cumplen |
-| Boosting | 0,90 | 48 | 22 | Empata con el bosque; la regla elige el más simple |
+| Sigue en brote | 0,80 | 43 | 14 | No puede anticipar un brote que aún no empezó |
+| Cerca del límite | 0,82 | 43 | 17 | Solo mira al propio municipio y su semana actual: ni tendencia ni vecinos |
+| Regresión logística | 0,86 | 46 | 19 | Suma efectos uno a uno: no capta combinaciones (casos subiendo con vecinos en brote) |
+| **Bosque aleatorio** | **0,90** | **48** | **21** | En brotes nuevos, 29 de 50 avisos no se cumplen; en departamentos avisa algo menos brotes que la regla simple |
+| Boosting | 0,90 | 48 | 22 | Empata con el bosque pero es más complejo de ajustar y explicar; la regla elige el más simple |
 
 - La diferencia del bosque frente a las dos reglas simples tiene un intervalo del 95 % por
   encima de cero.
@@ -28,7 +28,10 @@ Cifras de `python -m dengue_ruta.models.brote`; tabla completa en
 
 **Frente a lo que hay hoy.** El boletín informa qué territorios **ya están** por encima de lo
 esperado. La regla "sigue en brote" imita usar ese dato como aviso (con nuestra definición, no
-con la del INS): 43 de 50 y 14 de 50 en brotes nuevos, frente a 48 y 21 del modelo.
+con la del INS): 43 de 50 y 14 de 50 en brotes nuevos, frente a 48 y 21 del modelo. En
+precisión promedio, las dos reglas del canal logran 0,66 y 0,68 en 2022 (0,80 y 0,82 en la
+prueba) frente a 0,80 del modelo (0,90); en municipios que aún no están en brote, 0,22 y 0,31
+(0,24 y 0,30) frente a 0,43 (0,48).
 
 ## Alerta por departamento (suma de municipios)
 
