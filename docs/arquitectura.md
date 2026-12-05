@@ -73,6 +73,7 @@ flowchart LR
   quizá por la altura de cada estación (sin verificar). La estación `0026055100` promedia 16.9 °C
   y la `0026055120`, 27.4 °C. La `2629700151` registra 0 mm de lluvia en sus 72 días.
   No usarla como serie continua sin elegir estaciones.
-- El ingreso es una demo local: para publicarla hace falta HTTPS y un proveedor de identidad.
+- El ingreso es una demo (publicada en Render por HTTPS): un uso real necesita un proveedor de
+  identidad.
 - En un despliegue gratuito, SQLite se borra cuando el servidor se reinicia.
 - La evaluación es retrospectiva: SIVIGILA puede tener ajustes posteriores.

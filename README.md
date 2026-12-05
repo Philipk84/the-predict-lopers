@@ -6,6 +6,14 @@ Hackathon Loka × WIE ICESI 2026. **Alerta temprana de brotes de dengue en Colom
 secretaría de salud a decidir dónde actuar primero, estimando qué territorios superarán lo
 esperado en las 4 semanas siguientes a una fecha.
 
+## Demo en línea: <https://geovital.onrender.com/>
+
+- **Sin cuenta:** el inicio, «Riesgo en mi zona» y «Tengo dengue».
+- **Con cuenta de personal de salud:** «Por departamento» y «Por municipio». El equipo entrega el
+  acceso de demostración; no está en este repositorio.
+- Usa el plan gratuito de Render: si nadie la ha abierto en un rato, tarda cerca de 1 minuto en
+  responder.
+
 > Los mapas usan datos de **2023 a 2025**. No encontramos casos por municipio de 2026, así que
 > los mapas no muestran la situación de hoy.
 
@@ -29,6 +37,7 @@ por municipio en SIVIGILA:
 | 2022 | 66.736 |
 | 2023 | 127.830 |
 | 2024 | 312.154 |
+| 2025 | 120.281 (solo dengue, sin dengue grave) |
 
 En 2023 y 2024, **668 de los 729 municipios** que evaluamos tuvieron al menos un brote.
 
@@ -104,14 +113,15 @@ Todo está en Python y se puede repetir desde cero con un comando.
 
 | Pieza | Qué hace | Dónde |
 | --- | --- | --- |
-| Extracción | Descarga casos semanales por municipio (SIVIGILA, API de datos.gov.co), DIVIPOLA y contornos; guarda la procedencia de cada archivo (`.fuente.json`) | `src/dengue_ruta/extract/` |
+| Extracción | Descarga casos semanales por municipio (SIVIGILA, API de datos.gov.co), DIVIPOLA y contornos, y cuenta los de 2025 desde los microdatos del Portal Sivigila; guarda la procedencia de cada archivo (`.fuente.json`) | `src/dengue_ruta/extract/` |
 | Datos | Del archivo crudo (`data/raw/`) a una tabla municipio × semana limpia, con canal endémico, regla de brote y variables; luego a los resultados finales (`data/gold/`) | `src/dengue_ruta/datos/municipios.py` |
 | Modelos | Compara reglas simples, regresión logística, bosque aleatorio y boosting con un protocolo fijado antes de la prueba; el mismo modelo para municipios y departamentos | `src/dengue_ruta/models/brote.py`, `models/departamento.py` |
 | Mapa | Simplifica los contornos en un archivo liviano, con San Andrés y Providencia en un recuadro | `src/dengue_ruta/datos/mapa_ligero.py` |
 | Un comando | `dengue-ruta alerta [--descargar]` rehace todo en orden | `src/dengue_ruta/cli.py` |
 | Página web | Streamlit: inicio, «Riesgo en mi zona» (mapa con ficha y folleto de cuidado), páginas por departamento y por municipio con la semana elegida, lo que pasó después y el gráfico de casos y avisos | `app/` |
 | Acceso | Cuentas del personal de salud con código de un solo uso mostrado una vez; en disco solo queda su resumen (PBKDF2 con sal) | `src/dengue_ruta/acceso.py` |
-| Pruebas | Sumas, misma regla en los dos niveles, que el gráfico marque brote igual que el modelo, que las variables solo usen el pasado y que las páginas carguen | `tests/` (pytest) |
+| Pruebas | Sumas, misma regla en los dos niveles, que el gráfico marque brote igual que el modelo, que las variables solo usen el pasado, que las cuentas de la limpieza cuadren y que las páginas carguen | `tests/` (pytest) |
+| Despliegue | Servicio web en Render que sale de la rama `main` | <https://geovital.onrender.com/> |
 
 ## Acceso del personal de salud
 
@@ -131,8 +141,9 @@ El comando muestra un código una sola vez; la persona entra con su documento y 
 `data/acceso/personal_salud.json` (no se sube al repositorio).
 
 Límites: la consulta al ReTHUS la hace una persona, no la página web (no hay una consulta oficial
-automática abierta). La sesión se cierra al recargar la página. Para publicar la página web en
-internet hace falta HTTPS y un ingreso con proveedor de identidad (`st.login`).
+automática abierta). La sesión se cierra al recargar la página. La demo en línea va por HTTPS y
+lee las cuentas de un archivo secreto de Render; un uso real necesitaría un ingreso con proveedor
+de identidad (`st.login`).
 
 **Brote** significa aquí: los casos de 4 semanas superan lo esperado para ese territorio según
 sus años anteriores, con al menos 5 casos. No es la clasificación oficial del INS.
@@ -345,6 +356,19 @@ ruff check .
 | El puerto 8501 está ocupado | `streamlit run app/streamlit_app.py --server.port 8502` |
 | El mapa se ve sin fondo | El mapa de fondo necesita internet |
 
+## Despliegue en Render
+
+La demo es un *Web Service* de Python conectado a la rama `main`, en el plan gratuito.
+
+| Campo | Valor |
+| --- | --- |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `mkdir -p data/acceso && cat /etc/secrets/personal_salud.json > data/acceso/personal_salud.json; streamlit run app/streamlit_app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true` |
+| Secret File | `personal_salud.json`, con las cuentas creadas con `dengue_ruta.acceso` |
+
+La versión de Python sale de `.python-version` y las de las librerías de `requirements.txt`. El
+archivo de cuentas nunca se sube al repositorio.
+
 ## Reconstruir los resultados (opcional)
 
 Solo hace falta si quiere volver a descargar los datos o entrenar los modelos. Estos pasos
@@ -400,7 +424,7 @@ app/                  Web (Streamlit): inicio, ingreso, riesgo en mi zona, tengo
                       por departamento y por municipio
 .streamlit/           Tema de la página web (colores y letras)
 src/dengue_ruta/
-  extract/            Descargas: casos por municipio, contornos, boletín, clima, cohorte
+  extract/            Descargas: casos por municipio, microdatos 2025, contornos, boletín, clima, cohorte
   datos/              Limpieza y variables: municipios, mapa, casos, clima, clinica, dengue
   models/             brote.py (municipios) · departamento.py (suma de municipios) · actual.py (boletín, contraste) · forecast.py · clinical.py
   vista_mapa.py       Colores, nombres y contornos de las páginas de mapa
@@ -411,6 +435,9 @@ sql/                  Transformaciones de las vistas Paciente e IPS
 data/raw/             Fuentes descargadas + *.fuente.json (procedencia)
 data/gold/            brote/ · departamento/ · actual/ y las tablas, métricas y reportes de lo demás
 tests/                Chequeos de datos, modelos y páginas
+docs/                 Limpieza de datos, diseño, modelos, diccionario y fuentes
+assets/               Logo de GeoVital
+requirements.txt      Versiones que usa el despliegue (con .python-version)
 ```
 
 ## Fuentes
@@ -493,6 +520,11 @@ equipo decidió no abrir más soluciones.
 - La alerta no usa clima ni población: se probaron y no mejoraron ([detalle](docs/modelos.md)).
 - Los mapas llegan a 2025 y no muestran la situación de hoy. 2025 solo incluye dengue (210):
   falta dengue grave (220), cerca del 1 % de los casos.
+- **Muchos brotes nuevos se escapan:** con avisos desde 50 %, en 2023-2024 se detectó el 17 % de
+  los brotes en municipios que aún no estaban en brote (13 % en 2025).
+- Belén de Bajirá (Chocó) cambió de código en 2024 y quedó sin historia: sus avisos no son
+  confiables ([detalle](docs/limpieza_de_datos.md)).
+- La demo en línea usa el plan gratuito de Render y se duerme si nadie la usa.
 - Las cifras de 2026 son preliminares.
 - Un departamento en rojo no significa que todos sus municipios lo estén.
 - Los municipios con menos de 20 casos en el último año no se evalúan (gris en el mapa).
