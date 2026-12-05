@@ -86,6 +86,25 @@ Tabla completa y errores: [informe_validacion_2026.md](../data/gold/actual/infor
 - La regla de descartar el año más alto se eligió mirando la semana 46, dentro de estas fechas.
 - No se cambió el modelo después de ver estos resultados.
 
+## Experimento: clima y población en la alerta municipal
+
+El mismo bosque aleatorio, con las mismas filas, agregando variables. Regla fijada antes de
+correr: adoptar solo si con 2022 la precisión promedio mejora al menos 0,01. Detalle en
+[informe_experimento.md](../data/gold/experimento/informe_experimento.md).
+
+| Versión | Precisión promedio 2022 | Precisión promedio 2023-2024 | Brotes nuevos 2023-2024 |
+| --- | ---: | ---: | ---: |
+| Actual (21 variables) | 0,802 | 0,900 | 0,479 |
+| Con clima | 0,803 | 0,900 | 0,475 |
+| Con población | 0,803 | 0,901 | 0,481 |
+| Con ambos | 0,803 | 0,900 | 0,479 |
+
+- **Ninguna se adopta:** la mejora máxima fue de 0,001.
+- **Clima:** lluvia y temperatura de las 12 semanas anteriores (NASA POWER). **Población:**
+  habitantes y casos por 100.000 (DANE).
+- **Límites:** celdas de unos 55 x 70 km, que mezclan alturas distintas; solo se probó el
+  bosque y el horizonte de 4 semanas. No demuestra que el clima no influya en el dengue.
+
 ## Preguntas probables sobre la alerta
 
 **¿Predice el presente?** Por departamento sí, hasta el 19 de diciembre de 2026. Por municipio
@@ -94,8 +113,8 @@ no: los datos abiertos llegan a 2024.
 **¿Funciona en 2026?** Se cumplieron 21 de 25 avisos, pero una regla simple hizo lo mismo o un
 poco más. La ventaja clara del modelo está en la prueba municipal 2023-2024.
 
-**¿Por qué no usan clima?** Todavía no está incluido. En el pronóstico de Cali no ayudó, y no
-lo hemos probado en esta alerta.
+**¿Por qué no usan clima ni población?** Los probamos y no mejoraron (ver abajo). En el
+pronóstico de Cali el clima tampoco ayudó.
 
 **¿Un municipio gris está a salvo?** No. Tiene menos de 20 casos en el último año y no se evalúa.
 

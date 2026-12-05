@@ -154,7 +154,8 @@ with st.expander("Cómo se calcula, qué tan bien funciona y dónde falla"):
         f"- **Frente al INS:** la situación actual coincide en {metricas['coincide_con_ins']} de "
         f"{metricas['territorios']} territorios. «Según el INS hoy» describe la semana 46; no "
         "es un pronóstico.\n"
-        "- No usa clima ni población. No se ha comprobado todavía lo que pase después del "
+        "- No usa clima ni población (en municipios se probaron y no mejoraron). No se ha "
+        "comprobado todavía lo que pase después del "
         f"{corte}."
     )
     st.dataframe(pd.DataFrame(metricas["prueba_2023_2024"]).set_index("modelo"))

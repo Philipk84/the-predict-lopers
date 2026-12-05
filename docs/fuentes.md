@@ -68,6 +68,16 @@ Las copias del repositorio se descargaron el 4 de diciembre de 2026.
 - Comando: `dengue-ruta download era5`
 - Atribución: Open-Meteo (CC BY 4.0), reanálisis ERA5 de Copernicus / ECMWF
 
+### Experimento con clima y población
+
+- NASA POWER, lluvia y temperatura diarias: <https://power.larc.nasa.gov/> · 195 celdas,
+  2007-2024, resumidas por semana en `data/raw/clima_nasa/`
+  (`python -m dengue_ruta.extract.nasa_power`)
+- DANE, proyecciones de población municipal:
+  <https://www.dane.gov.co/index.php/estadisticas-por-tema/demografia-y-poblacion/proyecciones-de-poblacion>
+  · en `data/raw/poblacion/` (`python -m dengue_ruta.extract.poblacion`)
+- No los usa la app: solo el experimento de [modelos.md](modelos.md)
+
 ### Cohorte clínica de adultos con fiebre (Malasia)
 
 - Estudio original: Ngim CF, Husain SMT, Hassan SS, et al. (2021). *Rapid testing requires

@@ -1,0 +1,134 @@
+{
+  "modelo": "bosque",
+  "regla": "adoptar solo si en 2022 mejora la precisión promedio >= 0.01",
+  "elegida": "actual",
+  "variables_nuevas": [
+    "lluvia_1_4",
+    "lluvia_5_8",
+    "lluvia_9_12",
+    "lluvia_frente_a_lo_normal",
+    "temperatura_1_4",
+    "temperatura_5_8",
+    "temperatura_9_12",
+    "temperatura_frente_a_lo_normal",
+    "poblacion",
+    "incidencia_4s",
+    "incidencia_52s"
+  ],
+  "desarrollo_2022": [
+    {
+      "version": "actual",
+      "precision_promedio": 0.802,
+      "auc": 0.928,
+      "aciertos_top50": 0.752,
+      "aciertos_avisos": 0.706,
+      "brotes_detectados": 0.733,
+      "nuevos_precision_promedio": 0.43,
+      "nuevos_aciertos_top50": 0.299
+    },
+    {
+      "version": "con_clima",
+      "precision_promedio": 0.803,
+      "auc": 0.928,
+      "aciertos_top50": 0.753,
+      "aciertos_avisos": 0.707,
+      "brotes_detectados": 0.733,
+      "nuevos_precision_promedio": 0.431,
+      "nuevos_aciertos_top50": 0.297
+    },
+    {
+      "version": "con_poblacion",
+      "precision_promedio": 0.803,
+      "auc": 0.928,
+      "aciertos_top50": 0.755,
+      "aciertos_avisos": 0.707,
+      "brotes_detectados": 0.734,
+      "nuevos_precision_promedio": 0.428,
+      "nuevos_aciertos_top50": 0.3
+    },
+    {
+      "version": "con_ambos",
+      "precision_promedio": 0.803,
+      "auc": 0.928,
+      "aciertos_top50": 0.754,
+      "aciertos_avisos": 0.706,
+      "brotes_detectados": 0.732,
+      "nuevos_precision_promedio": 0.428,
+      "nuevos_aciertos_top50": 0.299
+    }
+  ],
+  "prueba_2023_2024": [
+    {
+      "version": "actual",
+      "precision_promedio": 0.9,
+      "auc": 0.931,
+      "aciertos_top50": 0.963,
+      "aciertos_avisos": 0.788,
+      "brotes_detectados": 0.821,
+      "nuevos_precision_promedio": 0.479,
+      "nuevos_aciertos_top50": 0.422
+    },
+    {
+      "version": "con_clima",
+      "precision_promedio": 0.9,
+      "auc": 0.93,
+      "aciertos_top50": 0.962,
+      "aciertos_avisos": 0.788,
+      "brotes_detectados": 0.822,
+      "nuevos_precision_promedio": 0.475,
+      "nuevos_aciertos_top50": 0.421
+    },
+    {
+      "version": "con_poblacion",
+      "precision_promedio": 0.901,
+      "auc": 0.931,
+      "aciertos_top50": 0.963,
+      "aciertos_avisos": 0.788,
+      "brotes_detectados": 0.822,
+      "nuevos_precision_promedio": 0.481,
+      "nuevos_aciertos_top50": 0.424
+    },
+    {
+      "version": "con_ambos",
+      "precision_promedio": 0.9,
+      "auc": 0.93,
+      "aciertos_top50": 0.964,
+      "aciertos_avisos": 0.788,
+      "brotes_detectados": 0.822,
+      "nuevos_precision_promedio": 0.479,
+      "nuevos_aciertos_top50": 0.422
+    }
+  ],
+  "ic95_diferencia_precision_promedio": {
+    "con_clima": {
+      "todos": [
+        -0.001,
+        -0.0
+      ],
+      "nuevos": [
+        -0.006,
+        -0.001
+      ]
+    },
+    "con_poblacion": {
+      "todos": [
+        -0.0,
+        0.001
+      ],
+      "nuevos": [
+        -0.002,
+        0.006
+      ]
+    },
+    "con_ambos": {
+      "todos": [
+        -0.001,
+        0.001
+      ],
+      "nuevos": [
+        -0.002,
+        0.004
+      ]
+    }
+  }
+}

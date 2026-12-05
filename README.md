@@ -137,6 +137,7 @@ python -m dengue_ruta.extract.limites               # contornos municipales
 python -m dengue_ruta.datos.mapa                    # cruza contornos con códigos DIVIPOLA
 python -m dengue_ruta.models.actual                 # departamentos: aviso actual
 python -m dengue_ruta.models.validacion_2026        # departamentos: comparación con 2026
+python -m dengue_ruta.models.experimento_clima      # municipios: probar clima y población
 ```
 
 El último paso usa `data/raw/boletin/boletin_2026_se47_tabla13.csv`, que ya está en el
@@ -191,7 +192,7 @@ Enlaces, citas y condiciones de uso: [docs/fuentes.md](docs/fuentes.md).
 
 ## Límites
 
-- La alerta no usa clima ni población.
+- La alerta no usa clima ni población: se probaron y no mejoraron ([detalle](docs/modelos.md)).
 - No hay datos de casos de 2025, y las cifras de 2026 son preliminares.
 - La página Hoy es por departamento: no dice qué municipios dentro de él están en riesgo.
 - Los municipios con menos de 20 casos en el último año no se evalúan (gris en el mapa).
