@@ -17,15 +17,13 @@ esperado en las 4 semanas siguientes a una fecha.
 > Los mapas usan datos de **2023 a 2025**. No encontramos casos por municipio de 2026, así que
 > los mapas no muestran la situación de hoy.
 
-> Prototipo de hackathon. No es un sistema oficial de vigilancia ni un dispositivo médico.
-
 ## El problema
 
-> **En 30 segundos.** En 2024 Colombia tuvo casi cinco veces más casos de dengue que en 2022. Hoy
-> una secretaría de salud se entera de un brote cuando ya empezó, porque el canal endémico solo
-> dice si un lugar ya pasó su límite. GeoVital estima qué municipios y departamentos lo van a
-> superar en las 4 semanas siguientes, para actuar antes. Probado con 2023 y 2024, acierta más
-> que el canal, sobre todo en los municipios que todavía están tranquilos.
+En 2024 Colombia tuvo casi cinco veces más casos de dengue que en 2022. Hoy
+una secretaría de salud se entera de un brote cuando ya empezó, porque el canal endémico solo
+dice si un lugar ya pasó su límite. GeoVital estima qué municipios y departamentos lo van a
+superar en las 4 semanas siguientes, para actuar antes. Probado con 2023 y 2024, acierta más
+que el canal, sobre todo en los municipios que todavía están tranquilos.
 
 ### Contexto
 
